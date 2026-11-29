@@ -3,7 +3,10 @@ const session = require("express-session");
 const bodyParser = require("body-parser");
 const path = require("path");
 const cors = require('cors');
-const port = process.env.port || 3001;
+const port = process.env.PORT || process.env.port || 3001;
+const sessionSecret = process.env.SESSION_SECRET;
+
+if (!sessionSecret) throw new Error('Missing environment variable SESSION_SECRET');
 
 const gameRouter = require('./routes/gameRouter');
 
@@ -16,7 +19,7 @@ app.options('*', cors());
 app.use(
 	session({
 		key: 'textsimengine',
-		secret: 'textsimengine',
+		secret: sessionSecret,
 		resave: true,
 		saveUninitialized: true,
 		cookie: { maxAge: 60000 }
