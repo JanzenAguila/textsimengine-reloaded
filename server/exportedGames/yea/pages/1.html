@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><title>1</title><link rel="stylesheet" type="text/css" href="./style.css" /><script type="text/javascript">var a0=10;
+function get() {
+var url = window.location.search;
+var urlParams = new URLSearchParams(url);if(urlParams.get("a0") != null)a0 = urlParams.get("a0");if(a0==100) { document.getElementById("next2").style.display = "none";}}function next7f() {
+var str = "7.html?a0=" + a0 + "";
+document.getElementById("next7").setAttribute("href", str);}
+function next2f() {
+var str = "2.html?a0=" + a0 + "";
+document.getElementById("next2").setAttribute("href", str);}
+</script></head><body onload="get()" style="text-align: center"><div class="w3-animate-opacity">Test run</div><br/><a class="swipe-fill swipe-fill--up" id="next7" href="#" onclick="next7f()">test 2</a><br /><a class="swipe-fill swipe-fill--up" id="next2" href="#" onclick="next2f()">test 3</a><br /></body></html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><title>1</title><link rel="stylesheet" type="text/css" href="./style.css" /><script type="text/javascript">var money0=100;
+var health0=500;
+function get() {
+var url = window.location.search;
+var urlParams = new URLSearchParams(url);if(urlParams.get("money0=") != null)money0 = urlParams.get("money0");if(urlParams.get("health0=") != null)health0 = urlParams.get("health0");}function next15f() {
+var str = "15.html?money0=" + money0 + "&health0=" + health0 + "";
+document.getElementById("next15").setAttribute("href", str);}
+function next5f() {
+var str = "5.html?money0=" + money0 + "&health0=" + health0 + "";
+document.getElementById("next5").setAttribute("href", str);}
+</script></head><body onload="get()" style="text-align: center"><div class="w3-animate-opacity">OwO</div><br/><a id="next15" href="#" onclick="next15f()">May I ask something?</a><br /><a id="next5" href="#" onclick="next5f()">BrUh</a><br /></body></html>

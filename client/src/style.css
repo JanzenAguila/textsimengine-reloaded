@@ -1,0 +1,484 @@
+.loader {
+	border: 16px solid #f3f3f3; /* Light grey */
+	border-top: 16px solid #3498db; /* Blue */
+	border-radius: 50%;
+	width: 120px;
+	height: 120px;
+	animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+	0% { transform: rotate(0deg); }
+	100% { transform: rotate(360deg); }
+}
+
+.modal {
+	display: none; /* Hidden by default */
+	position: fixed; /* Stay in place */
+	z-index: 1; /* Sit on top */
+	left: 0;
+	top: 0;
+	width: 100%; /* Full width */
+	height: 100%; /* Full height */
+	overflow: auto; /* Enable scroll if needed */
+	background-color: rgb(0,0,0); /* Fallback color */
+	background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+.modal-footer {
+	padding: 5px 16px;
+	background-color: #060b26;
+	color: white;
+	justify-content: center;
+}
+
+/* Modal Content/Box */
+.modal-content {
+	background-color: #fefefe;
+	margin: 15% auto; /* 15% from the top and centered */
+	padding: 20px;
+	border: 1px solid #888;
+	width: 80%; /* Could be more or less, depending on screen size */
+	width: 70%;
+	animation-name: animatetop;
+	animation-duration: 0.4s
+}
+
+/* The Close Button */
+.close {
+	color: #aaa;
+	float: right;
+	font-size: 25px;
+	font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+	color: black;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.closeVar {
+	padding: 3px;
+}
+
+@keyframes animatetop {
+	from {top: -300px; opacity: 0}
+	to {top: 0; opacity: 1}
+}
+
+.nodeContent {
+	margin-left: 16;
+	padding-top: 10;
+	overflow:'hidden';
+	padding: 15;
+	padding-right: 25;
+	border-color: '#000000';
+	width: 100%;
+}
+
+.nodeContent:hover,
+.nodeContent:focus {
+	background-color: #AAA;
+}
+
+.help-tip{
+	position: relative;
+	display: inline-block;
+	float: right;
+	text-align: center;
+	background-color: #CCCCCC;
+	border-radius: 50%;
+	width: 20px;
+	height: 20px;
+	font-size: 12px;
+	line-height: 20px;
+	cursor: default;
+}
+
+.help-tip:before{
+	content:'?';
+	font-weight: bold;
+	color:#fff;
+}
+
+.help-tip:hover p{
+	display:block;
+	transform-origin: 100% 0%;
+
+	-webkit-animation: fadeIn 0.3s ease-in-out;
+	animation: fadeIn 0.3s ease-in-out;
+
+}
+
+.help-tip p{    /* The tooltip */
+	display: none;
+	text-align: left;
+	background-color: #1E2021;
+	padding: 20px;
+	width: 300px;
+	position: absolute;
+	border-radius: 3px;
+	box-shadow: 1px 1px 1px rgba(255, 255, 255, 0.2);
+	right: -4px;
+	color: #FFF;
+	font-size: 13px;
+	line-height: 1.4;
+	z-index: 1;
+	opacity: 90%;
+}
+
+.help-tip p:before{ /* The pointer of the tooltip */
+	position: absolute;
+	content: '';
+	width:0;
+	height: 0;
+	border:6px solid transparent;
+	border-bottom-color:#1E2021;
+	right:10px;
+	top:-12px;
+}
+
+.help-tip p:after{ /* Prevents the tooltip from being hidden */
+	width:100%;
+	height:40px;
+	content:'';
+	position: absolute;
+	top:-40px;
+	left:0;
+}
+
+/* CSS animation */
+
+@-webkit-keyframes fadeIn {
+    0% { 
+        opacity:0; 
+        transform: scale(0.6);
+    }
+
+    100% {
+        opacity:100%;
+        transform: scale(1);
+    }
+}
+
+@keyframes fadeIn {
+    0% { opacity:0; }
+    100% { opacity:90%; }
+}
+
+.input-styled {
+	overflow: hidden;
+	border: none;
+	border-bottom: 1px solid grey;
+	outline: none;
+	background-color: #FFFFFF;
+}
+
+.underline-animation{
+	transition: all 0.5s;
+	display: inline-block;
+	bottom: 0;
+	left: -100%;
+	position: absolute;
+	width: 100%;
+	height: 2px;
+	background-color: #64e4fe;
+}
+
+.input-styled:hover {
+	transition: all 0.2s;
+	border-bottom: 2px solid black;
+	background-color: #EEEEEE;
+}
+
+.input-styled:focus {
+	transition: all 0.5s;
+	background-color: #FFFFFF;
+}
+
+.fadeItems {
+	display: table-cell;
+	transform: scale(1);
+	transition: transform 1s;
+}
+
+.fadeItems:hover {
+	transform: scale(1.05);
+	transition: transform 1s;
+}
+
+/* Tool source: https://www.gradient-animator.com/*/
+.start {
+	position: fixed;
+	width: 100%;
+	height: 100%;
+	left: 0;
+	top: 0;
+	opacity: 100%;
+	background: linear-gradient(207deg, #2baa9f, #001d2d, #81b2ee);
+	background-size: 600% 600%;
+	color: #FFF;
+	animation: gradient 15s ease infinite;
+}
+
+.startItems {
+	animation: fade 3s;
+}
+
+.generalFade {
+	animation: fade 1s;
+}
+
+@keyframes fade {
+	0%{opacity: 0%}
+	100%{opacity: 100%}
+}
+
+@keyframes gradient {
+	0% {
+		background-position: 0% 50%;
+	}
+	50% {
+		background-position: 100% 50%;
+	}
+	100% {
+		background-position: 0% 50%;
+	}
+}
+
+/*See more on: https://freshdesignweb.com/css3-buttons/*/
+/*Style used for buttons is under Animated CSS3 Buttons, Codepen: https://codepen.io/sazzad/pen/yNNNJG*/
+/*Style has been modified*/
+
+.animated-button.thar-one {
+	color: #fff;
+	cursor: pointer;
+	position: relative;
+	border: 2px solid #367fec;
+	transition: all 0.4s cubic-bezier(0.215, 0.61, 0.355, 1) 0s;
+}
+.animated-button.thar-one:hover {
+	color: #000 !important;
+	background-color: transparent;
+	text-shadow: none;
+}
+.animated-button.thar-one:hover:before {
+	bottom: 0%;
+	top: auto;
+	height: 100%;
+}
+.animated-button.thar-one:before {
+	position: absolute;
+	left: 0px;
+	top: 0px;
+	height: 0px;
+	width: 100%;
+	z-index: -1;
+	content: '';
+	color: #000 !important;
+	background: #367fec;
+	transition: all 0.4s cubic-bezier(0.215, 0.61, 0.355, 1) 0s;
+}
+
+/* Codepen: https://codepen.io/avstorm/pen/gKGbxo */
+.inp {
+	position: relative;
+	margin: auto;
+	width: 100%;
+	max-width: 280px;
+	border-radius: 3px;
+	overflow: hidden;
+}
+.inp .label {
+	position: absolute;
+	top: 20px;
+	left: 12px;
+	font-size: 16px;
+	font-weight: 500;
+	transform-origin: 0 0;
+	transform: translate3d(0, 0, 0);
+	transition: all 0.2s ease;
+	pointer-events: none;
+}
+.inp .focus-bg {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(255, 255, 255, 0.05);
+	z-index: -1;
+	transform: scaleX(0);
+	transform-origin: left;
+}
+.inp input {
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
+	width: 100%;
+	border: 0;
+	font-family: inherit;
+	padding: 16px 12px 0 12px;
+	height: 56px;
+	font-size: 16px;
+	font-weight: 400;
+	background: rgba(255, 255, 255, 0.02);
+	box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.3);
+	transition: all 0.15s ease;
+	color: #FFF;
+}
+.inp input:hover {
+	background: rgba(255, 255, 255, 0.04);
+	box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+}
+.inp input:not(:-moz-placeholder-shown) + .label {
+	color: rgba(255, 0, 0, 0.5);
+	transform: translate3d(0, -12px, 0) scale(0.75);
+}
+.inp input:not(:-ms-input-placeholder) + .label {
+	color: rgba(255, 255, 255, 0.5);
+	transform: translate3d(0, -12px, 0) scale(0.75);
+}
+.inp input:not(:placeholder-shown) + .label {
+	color: rgba(255, 255, 255, 0.5);
+	transform: translate3d(0, -12px, 0) scale(0.75);
+}
+.inp input:focus {
+	background: rgba(255, 255, 255, 0.05);
+	outline: none;
+	box-shadow: inset 0 -2px 0 #00BBFF;
+}
+.inp input:focus + .label {
+	color: #00BBFF;
+	transform: translate3d(0, -12px, 0) scale(0.75);
+}
+.inp input:focus + .label + .focus-bg {
+	transform: scaleX(1);
+	transition: all 0.1s ease;
+}
+
+.select {
+  font-family:
+    'Roboto','Helvetica','Arial',sans-serif;
+	position: relative;
+	width: 250px;
+}
+
+.select-text {
+	position: relative;
+	font-family: inherit;
+	background-color: transparent;
+	width: 250px;
+	padding: 10px 10px 10px 0;
+	font-size: 15px;
+	border-radius: 0;
+	border: none;
+	border-bottom: 1px solid rgba(0,0,0, 0.12);
+}
+
+/* Remove focus */
+.select-text:focus {
+	outline: none;
+	border-bottom: 1px solid rgba(0,0,0, 0);
+}
+
+	/* Use custom arrow */
+.select .select-text {
+	appearance: none;
+	-webkit-appearance:none
+}
+
+.select:after {
+	position: absolute;
+	top: 18px;
+	right: 10px;
+	/* Styling the down arrow */
+	width: 0;
+	height: 0;
+	padding: 0;
+	content: '';
+	border-left: 6px solid transparent;
+	border-right: 6px solid transparent;
+	border-top: 6px solid rgba(0, 0, 0, 0.12);
+	pointer-events: none;
+}
+
+
+/* LABEL ======================================= */
+.select-label {
+	color: rgba(0,0,0, 0.26);
+	font-size: 18px;
+	font-weight: normal;
+	position: absolute;
+	pointer-events: none;
+	left: 0;
+	top: 10px;
+	transition: 0.2s ease all;
+}
+
+/* active state */
+.select-text:focus ~ .select-label, .select-text:valid ~ .select-label {
+	color: #2F80ED;
+	top: -20px;
+	transition: 0.2s ease all;
+	font-size: 14px;
+}
+
+/* BOTTOM BARS ================================= */
+.select-bar {
+	position: relative;
+	display: block;
+	width: 250px;
+	margin: 0px;
+}
+
+.select-bar:before, .select-bar:after {
+	content: '';
+	height: 2px;
+	width: 0;
+	bottom: 1px;
+	position: absolute;
+	background: #2F80ED;
+	transition: 0.2s ease all;
+}
+
+.select-bar:before {
+	left: 50%;
+}
+
+.select-bar:after {
+	right: 50%;
+}
+
+/* active state */
+.select-text:focus ~ .select-bar:before, .select-text:focus ~ .select-bar:after {
+	width: 50%;
+}
+
+/* HIGHLIGHTER ================================== */
+.select-highlight {
+	position: absolute;
+	height: 60%;
+	width: 100px;
+	top: 25%;
+	left: 0;
+	pointer-events: none;
+	opacity: 0.5;
+}
+
+.eye {
+	cursor: pointer;
+	opacity: 0.5;
+	margin-top: 15px;
+	margin-left: -30px;
+	position: absolute;
+	transition: opacity 300ms;
+	font-size: 20px;
+}
+
+.eye:hover {
+	opacity: 1;
+	transition: opacity 300ms;
+}
