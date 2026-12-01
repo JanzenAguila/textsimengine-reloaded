@@ -12,6 +12,8 @@ Existing exports should keep working while their serving URLs remain reachable a
 
 The first revamped editor runs locally for the user. Hosted editing, remote sign-in, and cross-device sync are outside the first release. Existing hosted playback stays in scope. [Revamp recommendations](revamp-recommendations.md)
 
+The Railway deployment adds a separate hosted Studio mode with one shared login. All signed-in authors use the same project library. Hosted and local libraries can exchange editable project backups. [Railway setup](../README.md#deploy-studio-to-railway)
+
 The first playtest uses an item-gated choice. The user's “ok” was taken as agreement with that example. A player who picks up a key sees **Unlock the door**. A player who leaves without it does not see that choice. The author can save and reopen the project and play both paths. The example sets the first implementation target. Migration still preserves all editable games and their existing mechanics.
 
 The user's “yes” was taken as agreement to start with a playable HTML download. It should open in a browser without the authoring API and be suitable for manual upload. Direct server publishing is deferred. An editable backup is a separate deliverable.

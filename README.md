@@ -16,6 +16,23 @@ The API listens on loopback port 3001 by default. Set `VITE_API_URL` in `UI/.env
 
 Use the **Theme** menu to choose **System**, **Light**, or **Dark**. The app remembers your choice in this browser. In-app playtests follow the app theme, and new-tab playtests use the choice selected when you open them. Downloaded Studio HTML follows the reader's system setting. Previously published legacy stories use their original styles.
 
+## Deploy Studio to Railway
+
+1. Connect the repository to a Railway service. Use `/` as the source root and leave the custom build and start commands blank. Railway detects the root `Dockerfile`, which builds the UI and serves it alongside the API.
+2. Add a MySQL service named `MySQL` to the same Railway environment. Add these private database references to the **app** service variables. Adjust `MySQL` in the references if you renamed the database service.
+
+   ```dotenv
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   DB_NAME=${{MySQL.MYSQLDATABASE}}
+   ```
+
+3. Set `STUDIO_USER` and a unique `STUDIO_PASSWORD` of at least 24 characters on the app service. The Dockerfile sets `APP_MODE=hosted-studio`. Remove any conflicting `APP_MODE` override. Leave `PORT` for Railway to supply.
+4. Set the health check path to `/health` and deploy. Studio creates its tables on first startup. To move an editable project from another Studio, download it with **Back up project** and restore it with **Import backup**.
+5. Under **Public Networking**, generate a domain for the app service. Open its HTTPS URL and sign in with the Studio credentials. Everyone who has these credentials can open and edit all projects in that Studio.
+
 ## Play and back up a story
 
 - In **New project**, select **Start with the key-and-door example** to play the sample story. Create a blank project to write your own.

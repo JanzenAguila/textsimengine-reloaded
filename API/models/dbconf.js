@@ -1,4 +1,4 @@
-const mysql = require('mysql');
+const mysql = require('mysql2');
 
 for (const name of ['DB_HOST', 'DB_USER', 'DB_NAME']) {
     if (!process.env[name]) throw new Error(`Missing environment variable ${name}`);

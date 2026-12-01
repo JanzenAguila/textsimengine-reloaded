@@ -11,6 +11,7 @@ const LegacyApp = lazy(() => import('./LegacyApp'));
 
 export default function App() {
     const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+    const studio = local || import.meta.env.VITE_EDITOR_MODE === 'hosted-studio';
     if (local && import.meta.env.VITE_EDITOR_MODE === 'legacy') {
         return <Suspense fallback={<p>Loading editor…</p>}><LegacyApp /></Suspense>;
     }
@@ -19,7 +20,7 @@ export default function App() {
             <Route exact path="/about/engine"><About /></Route>
             <Route exact path="/:id"><Embed /></Route>
             <Route exact path="/">
-                {local ? <Studio /> : <main className="studio-public">
+                {studio ? <Studio /> : <main className="studio-public">
                     <img src={logo} alt="TextSimEngine" />
                     <a href="/about/engine">About TextSimEngine</a>
                     <ThemeSelect />

@@ -5,9 +5,17 @@ const { createStory, validateStory } = require('./story');
 const { migrateLegacy } = require('./legacyStory');
 
 const problem = (status, message) => Object.assign(new Error(message), { status });
-const setup = () => query(pool, 'CREATE TABLE IF NOT EXISTS story_revisions (' +
-    'game_id INT NOT NULL, revision INT UNSIGNED NOT NULL, name TEXT NOT NULL, document LONGTEXT NOT NULL, ' +
-    'PRIMARY KEY (game_id, revision), FOREIGN KEY (game_id) REFERENCES games(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+async function setup({ initializeGames = false } = {}) {
+    if (initializeGames) {
+        await query(pool, 'CREATE TABLE IF NOT EXISTS games (' +
+            'id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, name VARCHAR(255) NOT NULL, ' +
+            'alias VARCHAR(255) NOT NULL UNIQUE, password_crypt BINARY(60) DEFAULT NULL' +
+            ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    }
+    await query(pool, 'CREATE TABLE IF NOT EXISTS story_revisions (' +
+        'game_id INT NOT NULL, revision INT UNSIGNED NOT NULL, name TEXT NOT NULL, document LONGTEXT NOT NULL, ' +
+        'PRIMARY KEY (game_id, revision), FOREIGN KEY (game_id) REFERENCES games(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+}
 
 async function lockGame(connection, alias) {
     const [game] = await query(connection, 'SELECT id, alias, name FROM games WHERE alias = ? FOR UPDATE', [alias]);
