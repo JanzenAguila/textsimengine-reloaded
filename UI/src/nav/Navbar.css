@@ -69,6 +69,11 @@
 	align-items: center;
 }
 
-span {
+.nav-text span {
 	margin-left: 16px;
+}
+
+.navbar .theme-select {
+	margin: 0 1rem 0 auto;
+	color: #fff;
 }

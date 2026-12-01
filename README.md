@@ -14,6 +14,8 @@ Use Node.js 22.12 or later and a local MySQL or MariaDB database.
 
 The API listens on loopback port 3001 by default. Set `VITE_API_URL` in `UI/.env` if you change the API address. Keep database credentials in the API environment.
 
+Use the **Theme** menu to choose **System**, **Light**, or **Dark**. The app remembers your choice in this browser. In-app playtests follow the app theme, and new-tab playtests use the choice selected when you open them. Downloaded Studio HTML follows the reader's system setting. Previously published legacy stories use their original styles.
+
 ## Play and back up a story
 
 - In **New project**, select **Start with the key-and-door example** to play the sample story. Create a blank project to write your own.

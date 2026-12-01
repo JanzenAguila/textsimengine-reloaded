@@ -1,4 +1,5 @@
 import React from 'react';
+import { ThemeSelect } from '../../theme';
 
 export default function NotFound() {
 	return (
@@ -7,6 +8,7 @@ export default function NotFound() {
 			<a href="/">
 				Go back to homepage
 			</a>
+			<p><ThemeSelect /></p>
 		</div>
 	);
 }

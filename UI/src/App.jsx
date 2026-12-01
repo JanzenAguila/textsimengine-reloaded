@@ -5,6 +5,7 @@ import Studio from './pages/Studio/Studio';
 import NotFound from './pages/NotFound/NotFound';
 import Embed from './pages/Embed/Embed';
 import About from './pages/About/About';
+import { ThemeSelect } from './theme';
 
 const LegacyApp = lazy(() => import('./LegacyApp'));
 
@@ -21,6 +22,7 @@ export default function App() {
                 {local ? <Studio /> : <main className="studio-public">
                     <img src={logo} alt="TextSimEngine" />
                     <a href="/about/engine">About TextSimEngine</a>
+                    <ThemeSelect />
                 </main>}
             </Route>
             <Route component={NotFound} />

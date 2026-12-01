@@ -9,6 +9,7 @@ import Embed from './pages/Embed/Embed';
 import About from './pages/About/About';
 import useToken from './useToken';
 import Navbar from './nav/Navbar';
+import { ThemeSelect } from './theme';
 
 export default function LegacyApp() {
 	const { token, setToken } = useToken();
@@ -29,6 +30,7 @@ export default function LegacyApp() {
 					</Route>
 					<Route exact path="/">
 						<div className="start">
+							<div className="legacy-start-theme"><ThemeSelect /></div>
 							<div className="startItems" style={{"width": "75%", "margin": "auto", "textAlign": "center", "marginTop": "100px"}}>
 								<div style={{"marginBottom": "50px"}}><img src={logo} alt="TextSimEngine" style={{"maxWidth": "100%", "maxHeight": "100%"}} /></div>
 								<div style={{"width": "100%", "display": "table"}}>

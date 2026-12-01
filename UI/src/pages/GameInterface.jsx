@@ -1177,10 +1177,10 @@ class GameInterface extends Component {
 							<span className="close">&times;</span><br />
 							<div id="contentPlaceholder">
 								<label className="inp">
-									<input id="nodeTitle" type="text" placeholder="&nbsp;" style={{"color": "#000"}} />
+									<input id="nodeTitle" type="text" placeholder="&nbsp;" style={{color: 'var(--text)'}} />
 									<span class="label">Title</span>
 									<span class="focus-bg"></span>
-									<span id="nodeTitleAlert" style={{color:"#F00"}}></span>
+									<span id="nodeTitleAlert" style={{color: 'var(--error-text)'}}></span>
 								</label>
 								<p>Node Content:<br />
 									<textarea
@@ -1200,9 +1200,9 @@ class GameInterface extends Component {
 								</p>
 								Add sound: <input className="input-styled" size="30" id="nodeSound" type="text" placeholder="https://your-link-here.mp3" />
 								<div id="variableSuperClass"><hr />
-									<div className="variables">Add variables:<span id="varInherit" style={{"color": "#f00"}}></span><br />
+									<div className="variables">Add variables:<span id="varInherit" style={{color: 'var(--error-text)'}}></span><br />
 										<label className="inp">
-											<input id="varName" type="text" style={{"color": "#000"}} onInput={(event) => this.changeConditionVisibility(event, "temp")} placeholder="&nbsp;" />
+											<input id="varName" type="text" style={{color: 'var(--text)'}} onInput={(event) => this.changeConditionVisibility(event, "temp")} placeholder="&nbsp;" />
 											<span class="label">Variable(s)<span style={{"fontSize": "10px"}}>(Ex: a=1,b=2,c=3,x=input)</span></span>
 											<span class="focus-bg"></span>
 										</label>
@@ -1289,14 +1289,14 @@ class GameInterface extends Component {
 								<div>Embed link generated!</div>
 								<label className="inp">
 									Live view:
-									<input id="embedLinkText" className="input-styled" style={{"background": "#ddd", "height": "40px", "color": "#000"}} type="text" readonly="readonly" />
-									<button id="embedLinkTextCpy" className="btn btn-sm animated-button thar-one" style={{"color": "#000"}} onClick={(event) => this.clipboardCopy("embedLinkText")}>Copy to clipboard</button>
+									<input id="embedLinkText" className="input-styled" style={{background: 'var(--canvas)', height: '40px', color: 'var(--text)'}} type="text" readonly="readonly" />
+									<button id="embedLinkTextCpy" className="btn btn-sm animated-button thar-one" style={{color: 'var(--text)'}} onClick={(event) => this.clipboardCopy("embedLinkText")}>Copy to clipboard</button>
 								</label>
 								<div className="spaced"></div>
 								<label className="inp">
 									For website embedding:
-									<input id="embedLinkTextIframe" className="input-styled" style={{"background": "#ddd", "height": "40px", "color": "#000"}} type="text" readonly="readonly" />
-									<button id="embedLinkTextIframeCpy" className="btn btn-sm animated-button thar-one" style={{"color": "#000"}} onClick={(event) => this.clipboardCopy("embedLinkTextIframe")}>Copy to clipboard</button>
+									<input id="embedLinkTextIframe" className="input-styled" style={{background: 'var(--canvas)', height: '40px', color: 'var(--text)'}} type="text" readonly="readonly" />
+									<button id="embedLinkTextIframeCpy" className="btn btn-sm animated-button thar-one" style={{color: 'var(--text)'}} onClick={(event) => this.clipboardCopy("embedLinkTextIframe")}>Copy to clipboard</button>
 								</label>
 							</div>
 							<span id="copySuccess"></span>

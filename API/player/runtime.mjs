@@ -233,23 +233,32 @@ export function mountPlayer(root, story, { start, debug = false, onScene }) {
 
 export const playerStyles = `
 * { box-sizing: border-box; }
-.textsim-player { margin: 0; padding: clamp(1rem, 6vw, 4rem) 1rem; background: #f3f0e7; color: #141d35; font: 17px/1.65 system-ui, sans-serif; text-align: left; overflow-wrap: anywhere; }
+html { color-scheme: light dark; }
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+.textsim-player {
+    --player-border: light-dark(#d8d1c1, #434a5c);
+    --player-accent: light-dark(#183d73, #add0ff);
+    margin: 0; padding: clamp(1rem, 6vw, 4rem) 1rem;
+    background: light-dark(#f3f0e7, #101522); color: light-dark(#141d35, #edf0fa);
+    font: 17px/1.65 system-ui, sans-serif; text-align: left; overflow-wrap: anywhere;
+}
 body.textsim-player { min-height: 100vh; }
-main { --card-padding: clamp(1rem, 5vw, 3rem); position: relative; max-width: 42rem; margin: auto; padding: var(--card-padding); border: 1px solid #d8d1c1; border-radius: 16px; background: #fffdf6; }
-.player-tools { display: flex; align-items: center; justify-content: space-between; gap: .65rem; border-bottom: 1px solid #d8d1c1; padding-bottom: .7rem; }
+main { --card-padding: clamp(1rem, 5vw, 3rem); position: relative; max-width: 42rem; margin: auto; padding: var(--card-padding); border: 1px solid var(--player-border); border-radius: 16px; background: light-dark(#fffdf6, #1a2232); }
+.player-tools { display: flex; align-items: center; justify-content: space-between; gap: .65rem; border-bottom: 1px solid var(--player-border); padding-bottom: .7rem; }
 .player-tools.has-state { padding-right: 2.5rem; }
-.player-tools p { margin: 0; color: #183d73; font-weight: 700; }
+.player-tools p { margin: 0; color: var(--player-accent); font-weight: 700; }
 .story-page { margin-top: 1.35rem; }
 .story-page:focus { outline: none; }
 .prose { white-space: pre-wrap; }
 button, input { font: inherit; }
-button, .playtest-state summary { cursor: pointer; border: 1px solid #45699a; border-radius: 6px; background: #e9eff8; color: #142e56; }
+button, .playtest-state summary { cursor: pointer; border: 1px solid light-dark(#45699a, #6f8db4); border-radius: 6px; background: light-dark(#e9eff8, #263753); color: light-dark(#142e56, #e4eeff); }
 button { padding: .45rem .8rem; text-align: left; }
-button:hover, .playtest-state summary:hover { background: #dce8f8; }
-:focus-visible { outline: 3px solid #235caa; outline-offset: 3px; }
+button:hover, .playtest-state summary:hover { background: light-dark(#dce8f8, #344c70); }
+:focus-visible { outline: 3px solid light-dark(#235caa, #9ccaff); outline-offset: 3px; }
 .choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin-top: 1.5rem; }
 .choices button { max-width: 100%; white-space: pre-wrap; }
-.page-number { margin-top: 1.5rem; text-align: center; color: #4c5f7b; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.page-number { margin-top: 1.5rem; text-align: center; color: light-dark(#4c5f7b, #b7c7e0); font-size: .85rem; font-variant-numeric: tabular-nums; }
 audio { display: block; width: 100%; margin-top: 1rem; }
 input { max-width: 100%; }
 .playtest-state { font-size: .85rem; }
@@ -259,7 +268,7 @@ input { max-width: 100%; }
 .playtest-state summary:hover .playtest-state-hint, .playtest-state summary:focus-visible .playtest-state-hint { visibility: visible; }
 .playtest-state-arrow { font-size: 1.5rem; line-height: 1; }
 .playtest-state[open] .playtest-state-arrow { transform: rotate(90deg); }
-.playtest-state > div { margin-top: .65rem; padding: .65rem .85rem; border: 1px solid #bdcce4; border-radius: 6px; background: #edf3fb; }
+.playtest-state > div { margin-top: .65rem; padding: .65rem .85rem; border: 1px solid var(--player-border); border-radius: 6px; background: light-dark(#edf3fb, #202e44); }
 .playtest-state h2 { font-size: 1em; margin: 0; }
 .playtest-state dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .15rem .6rem; }
 .playtest-state dt { font-weight: 600; }

@@ -1,8 +1,9 @@
 import { playerStyles } from './runtime.mjs';
 
-export function renderPlayerDocument(preview, runtimeSource, { debug = false } = {}) {
+export function renderPlayerDocument(preview, runtimeSource, { debug = false, theme = 'system' } = {}) {
     const data = JSON.stringify({ ...preview, debug }).replace(/</g, '\\u003c');
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    const themeAttribute = theme === 'dark' || theme === 'light' ? ' data-theme="' + theme + '"' : '';
+    return '<!doctype html><html lang="en"' + themeAttribute + '><head><meta charset="utf-8">' +
         '<meta name="viewport" content="width=device-width, initial-scale=1">' +
         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; media-src https: http:">' +
         '<title>TextSimEngine Story</title><style>' + playerStyles + '</style></head>' +

@@ -9,6 +9,7 @@ import { playerStory } from '../../../../API/player/story-data.mjs';
 import { SERVER } from '../../config';
 import SceneEditor, { SceneLinks, sceneName } from './SceneEditor';
 import './studio.css';
+import { ThemeSelect, useTheme } from '../../theme';
 
 async function request(path, method = 'GET', data) {
     const response = await fetch(SERVER + '/studio' + path, {
@@ -70,6 +71,7 @@ function unreachableScenes(story) {
 }
 
 export default function Studio() {
+    const { preference } = useTheme();
     const [library, setLibrary] = useState({ projects: [], pendingMigration: [] });
     const [project, setProject] = useState(null);
     const [story, setStory] = useState(null);
@@ -193,7 +195,7 @@ export default function Studio() {
         setChoosePlayLocation(false);
         setError('');
         try {
-            const html = renderPlayerDocument(playerStory(draft, start), runtimeSource, { debug: true });
+            const html = renderPlayerDocument(playerStory(draft, start), runtimeSource, { debug: true, theme: preference });
             const tab = window.open('', '_blank');
             if (!tab) throw new Error('The browser blocked the playtest tab. Allow pop-ups for this editor and try again.');
             tab.opener = null;
@@ -245,6 +247,7 @@ export default function Studio() {
                     {inLibrary ? 'Return to editor' : 'Project library'}
                 </button>}
                 <a href="/about/engine#help" target="_blank" rel="noreferrer">Help</a>
+                <ThemeSelect />
             </div>
         </header>
         {error && <p className="studio-error" role="alert">{error}</p>}

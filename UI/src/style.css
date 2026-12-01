@@ -217,10 +217,17 @@
 	left: 0;
 	top: 0;
 	opacity: 100%;
-	background: linear-gradient(207deg, #2baa9f, #001d2d, #81b2ee);
+	background: var(--brand-gradient);
 	background-size: 600% 600%;
 	color: #FFF;
 	animation: gradient 15s ease infinite;
+}
+
+.legacy-start-theme {
+	position: absolute;
+	top: 1rem;
+	right: 1rem;
+	z-index: 1;
 }
 
 .startItems {
@@ -482,3 +489,35 @@
 	opacity: 1;
 	transition: opacity 300ms;
 }
+
+[data-theme="dark"] .modal-content,
+[data-theme="dark"] .d3-context-menu {
+	background: var(--surface);
+	color: var(--text);
+	border-color: var(--border);
+}
+
+[data-theme="dark"] .modal-content .inp input,
+[data-theme="dark"] .modal-content textarea,
+[data-theme="dark"] .input-styled {
+	background: var(--canvas);
+	color: var(--text);
+	border-color: var(--control-border);
+}
+
+[data-theme="dark"] .input-styled:hover,
+[data-theme="dark"] .nodeContent:hover,
+[data-theme="dark"] .nodeContent:focus { background: var(--accent-soft); }
+[data-theme="dark"] .modal-content .inp .label { color: var(--muted-text); }
+[data-theme="dark"] .modal-content .inp input:focus + .label,
+[data-theme="dark"] .modal-content .select-text:focus ~ .select-label,
+[data-theme="dark"] .modal-content .select-text:valid ~ .select-label { color: var(--accent); }
+[data-theme="dark"] .select-text { color: var(--text); border-bottom-color: var(--control-border); }
+[data-theme="dark"] .select:after { border-top-color: var(--control-border); }
+[data-theme="dark"] .select-label { color: var(--muted-text); }
+[data-theme="dark"] .close:hover,
+[data-theme="dark"] .close:focus { color: var(--text); }
+
+[data-theme="dark"] #treeWrapper .node text { fill: var(--text); }
+[data-theme="dark"] #treeWrapper .node circle { stroke: var(--accent) !important; }
+[data-theme="dark"] #treeWrapper .link { stroke: var(--control-border); }
