@@ -1,7 +1,7 @@
 
 const express = require('express');
 const store = require('../models/studioStore');
-const { playableHtml } = require('../models/player');
+const { playableHtml, playerStory } = require('../models/player');
 
 const router = express.Router();
 
@@ -28,7 +28,7 @@ router.get('/projects/:alias/playable', action(async (req, res) => {
         .type('text/html').send(playableHtml(project.story));
 }));
 router.post('/preview', action((req, res) => {
-    res.type('text/html').send(playableHtml(req.body.story, { start: req.body.start, debug: true }));
+    res.json(playerStory(req.body.story, req.body.start));
 }));
 
 router.use((error, _req, res, _next) => {

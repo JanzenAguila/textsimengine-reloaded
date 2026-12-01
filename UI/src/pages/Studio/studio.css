@@ -13,7 +13,6 @@
     font: 15px/1.5 "Segoe UI", Arial, sans-serif;
 }
 .studio *, .studio-public * { box-sizing: border-box; }
-.studio span { margin-left: 0; }
 .studio h1, .studio h2, .studio h3, .studio h4, .studio p { margin: 0; }
 .studio h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.15; font-weight: 600; }
 .studio h2 { font-size: 1.2rem; font-weight: 650; }
@@ -66,7 +65,11 @@
     color: white;
     background: linear-gradient(207deg, #2baa9f, #001d2d, #81b2ee);
     background-size: 600% 600%;
-    animation: gradient 15s ease infinite;
+    animation: studio-gradient 15s ease infinite;
+}
+@keyframes studio-gradient {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
 }
 .studio-home .studio-header {
     background: transparent;
@@ -131,8 +134,8 @@
 .studio-graph { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; align-items: start; margin-top: .8rem; }
 .studio-graph > div { display: grid; gap: .35rem; }
 .studio-graph > div > span, .studio-graph button span { color: var(--muted); }
-.studio-graph button { display: grid; gap: .15rem; font-weight: 400; text-align: left; }
-.studio-graph button span { overflow-wrap: anywhere; font-size: .85rem; max-height: 3em; overflow: hidden; }
+.studio-graph button { display: grid; grid-template-columns: minmax(0, 1fr); gap: .15rem; font-weight: 400; text-align: left; }
+.studio-graph button span { overflow-wrap: anywhere; font-size: .85rem; white-space: pre-wrap; }
 .studio-graph-current { border: 1px solid #acc6ec; background: #e1edff; padding: .6rem; align-self: center; }
 .studio-scene-fields { padding: 0; margin: 0; border: 0; min-width: 0; }
 .studio-scene-fields > section { display: grid; gap: .75rem; }
@@ -141,7 +144,7 @@
 .studio-link { background: #f3f7fd; display: grid; gap: .7rem; border: 1px solid var(--line); padding: .75rem; }
 .studio-rules { display: grid; gap: .5rem; }
 .studio-links-heading { padding-top: .6rem; border-top: 1px solid var(--line); }
-.studio iframe { display: block; margin-top: .65rem; width: 100%; height: min(65vh, 36rem); border: 1px solid var(--line); }
+.studio-playtest { min-width: 0; }
 .studio-public { display: grid; place-content: center; justify-items: center; gap: 1.2rem; }
 .studio-public img { width: min(32rem, 88vw); }
 @media (max-width: 760px) {

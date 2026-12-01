@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import logo from '../../Assets/InitLogo.png';
 import StoryMap from './StoryMap';
+import Playtest from './Playtest';
 import { SERVER } from '../../config';
 import SceneEditor, { SceneLinks, sceneName } from './SceneEditor';
 import './studio.css';
@@ -15,7 +16,7 @@ async function request(path, method = 'GET', data) {
         const body = await response.json().catch(() => ({}));
         throw new Error(body.error || 'The studio request failed (' + response.status + ').');
     }
-    return path === '/preview' ? response.text() : response.json();
+    return response.json();
 }
 
 const projectPath = alias => '/projects/' + encodeURIComponent(alias);
@@ -289,11 +290,7 @@ export default function Studio() {
                         </button>)}</nav>
                 </aside>
                 <div className="studio-edit">
-                    {preview && <section className="studio-card" aria-label="Playtest">
-                        <div className="studio-row studio-between"><h2>Playtest</h2>
-                            <button type="button" onClick={() => setPreview('')}>Close playtest</button></div>
-                        <iframe title="Story playtest" sandbox="allow-scripts" srcDoc={preview} />
-                    </section>}
+                    {preview && <Playtest preview={preview} onClose={() => setPreview('')} />}
                     <SceneLinks story={story} scene={scene} openScene={setSceneId} />
                     <div className="studio-row">
                         <button type="button" disabled={busy} onClick={() => play(scene.id)}>Play this scene</button>

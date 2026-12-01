@@ -1,4 +1,5 @@
-import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
+import { defineConfig, searchForWorkspaceRoot } from 'vite';
 import react from '@vitejs/plugin-react';
 
 function d3BrowserContext() {
@@ -16,5 +17,8 @@ function d3BrowserContext() {
 export default defineConfig({
   plugins: [react({ jsxRuntime: 'classic' }), d3BrowserContext()],
   optimizeDeps: { rolldownOptions: { plugins: [d3BrowserContext()] } },
-  server: { port: 3000 },
+  server: {
+    port: 3000,
+    fs: { allow: [searchForWorkspaceRoot(process.cwd()), fileURLToPath(new URL('../API/player', import.meta.url))] },
+  },
 });
