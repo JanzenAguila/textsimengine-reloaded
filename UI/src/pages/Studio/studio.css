@@ -105,7 +105,7 @@
     max-width: 100%; height: clamp(200px, 39vh, 480px); overflow: auto;
     background: radial-gradient(circle, #cfdcec 1px, transparent 1px) 0 0 / 16px 16px, #fff;
 }
-.studio-map-size { position: relative; }
+.studio-map-size { position: relative; min-width: 100%; min-height: 100%; }
 .studio-map-plane { position: absolute; inset: 0 auto auto 0; transform-origin: top left; }
 .studio-map-edges { position: absolute; inset: 0; pointer-events: none; }
 .studio-map-edges > path { fill: none; stroke: #5076a6; stroke-width: 1.6px; }
@@ -164,4 +164,4 @@
     .studio-home, .studio-public { animation: none; }
 }
 .studio-map-viewport { cursor: grab; }
-.studio-map-viewport:active { cursor: grabbing; }
+.studio-map-viewport[data-panning] { cursor: grabbing; user-select: none; }

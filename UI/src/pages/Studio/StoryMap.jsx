@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import nodeMark from '../../Assets/InitLogo_LetterOnly.png';
 import { sceneName } from './SceneEditor';
 
@@ -64,6 +64,22 @@ export default function StoryMap({ story, scene, openScene, addScene, disabled }
     const drag = useRef(null);
     const selected = points.get(scene.id);
 
+    const endPan = useCallback(() => {
+        const active = drag.current;
+        if (!active) return;
+        drag.current = null;
+        delete active.view.dataset.panning;
+        if (active.view.hasPointerCapture(active.pointerId)) active.view.releasePointerCapture(active.pointerId);
+    }, []);
+
+    useEffect(() => {
+        window.addEventListener('blur', endPan);
+        return () => {
+            window.removeEventListener('blur', endPan);
+            endPan();
+        };
+    }, [endPan]);
+
     useEffect(() => {
         const view = viewport.current;
         if (!view || !selected) return;
@@ -78,14 +94,29 @@ export default function StoryMap({ story, scene, openScene, addScene, disabled }
     function startPan(event) {
         if (event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('button')) return;
         const view = event.currentTarget;
-        view.setPointerCapture(event.pointerId);
-        drag.current = { x: event.clientX, y: event.clientY, left: view.scrollLeft, top: view.scrollTop };
+        if (event.target === view || (view.scrollWidth <= view.clientWidth && view.scrollHeight <= view.clientHeight)) return;
+        const bounds = view.getBoundingClientRect();
+        if (event.clientX >= bounds.left + view.clientLeft + view.clientWidth ||
+            event.clientY >= bounds.top + view.clientTop + view.clientHeight) return;
+        const { pointerId, clientX: x, clientY: y } = event;
+        view.setPointerCapture(pointerId);
+        drag.current = { view, pointerId, x, y, left: view.scrollLeft, top: view.scrollTop };
+        view.dataset.panning = 'true';
     }
 
     function pan(event) {
-        if (!drag.current) return;
-        const { x, y, left, top } = drag.current;
-        event.currentTarget.scrollTo(left + x - event.clientX, top + y - event.clientY);
+        const active = drag.current;
+        if (active?.pointerId !== event.pointerId) return;
+        if (!(event.buttons & 1)) {
+            endPan();
+            return;
+        }
+        const { view, x, y, left, top } = active;
+        view.scrollTo(left + x - event.clientX, top + y - event.clientY);
+    }
+
+    function finishPointerPan(event) {
+        if (drag.current?.pointerId === event.pointerId) endPan();
     }
 
     return <section className="studio-story-map" aria-label="Story map">
@@ -105,7 +136,8 @@ export default function StoryMap({ story, scene, openScene, addScene, disabled }
             </div>
         </div>
         <div className="studio-map-viewport" ref={viewport} tabIndex={0} aria-label="Map canvas"
-            onPointerDown={startPan} onPointerMove={pan} onLostPointerCapture={() => { drag.current = null; }}>
+            onPointerDown={startPan} onPointerMove={pan}
+            onPointerUp={finishPointerPan} onPointerCancel={finishPointerPan} onLostPointerCapture={finishPointerPan}>
             <div className="studio-map-size" style={{ width: Math.ceil(width * zoom), height: Math.ceil(height * zoom) }}>
                 <div className="studio-map-plane" style={{ width, height, transform: 'scale(' + zoom + ')' }}>
                     <svg className="studio-map-edges" width={width} height={height} aria-hidden="true">
