@@ -15,10 +15,7 @@ test('game login requires a matching password', async (context) => {
         DB_PASSWORD: 'fixture',
         DB_NAME: 'fixture'
     });
-    context.mock.method(mysql, 'createConnection', () => ({
-        connect(callback) {
-            callback(null);
-        },
+    context.mock.method(mysql, 'createPool', () => ({
         query(_statement, [alias], callback) {
             callback(null, alias === game.alias ? [game] : []);
         }

@@ -106,7 +106,7 @@ export default function Signup({ setToken }) {
 			username: alias,
 			password
 		});
-		if(token.token.substring(0,1) === "$") {
+		if(token.authenticated) {
 			sessionStorage.setItem("gameName", alias);
 			setToken(token);
 		}

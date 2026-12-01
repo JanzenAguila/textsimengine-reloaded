@@ -50,8 +50,7 @@ export default function Login({ setToken }) {
 				username,
 				password
 			});
-			var authStr = username + password;
-			if(token.token[0] === "$") {
+			if(token.authenticated) {
 				sessionStorage.setItem("gameName", username);
 				let moddedToken = {token: token.token};
 				setToken(moddedToken);

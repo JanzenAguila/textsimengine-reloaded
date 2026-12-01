@@ -1,11 +1,34 @@
 # TextSimEngine Reloaded
 
-Run the API and UI in separate terminals with Node.js 22.12 or later.
+TextSimEngine Studio creates branching stories on your computer. It saves editable projects in MySQL or MariaDB and exports a single playable HTML file.
 
-Copy `API/.env.example` to `API/.env` if the local file is missing. Set `DB_PASSWORD` and `SESSION_SECRET` in `API/.env`. Generate a session secret with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`.
+## Run the studio
 
-From `API/`, run `npm ci` and `npm start`. The API listens on port 3001 by default. For a local database, set the connection details in `API/.env.local`. When present, this file overrides the settings in `API/.env`.
+Use Node.js 22.12 or later and a local MySQL or MariaDB database.
 
-Copy `UI/.env.example` to `UI/.env` if you need to change the API URL. Rename `REACT_APP_API_URL` to `VITE_API_URL` in any existing UI env files. From `UI/`, run `npm ci` and `npm run dev`. Open `http://localhost:3000`. `VITE_API_URL` is public browser configuration. Keep credentials in `API/.env`.
+1. For a new database, import `textsimengine.sql` into an empty database. The dump drops and recreates the legacy tables. For an existing database, start with a restored copy of your own backup instead.
+2. Copy `API/.env.example` to `API/.env`. Set the database host, database name, user, and password. Set overrides in `API/.env.local` if needed.
+3. Run `npm --prefix API ci` and `npm --prefix UI ci` from the repository root.
+4. Run `npm --prefix API run migrate:stories`. Keep the migration report and review any warnings. Open each imported project in the restored copy before migrating the database you plan to edit.
+5. Run `npm --prefix API start` and `npm --prefix UI run dev` in separate terminals. Open `http://localhost:3000`.
 
-To initialize an empty MySQL database, import `textsimengine.sql` with the target database selected. The dump drops and recreates its tables, so check for existing tables before importing. InfinityFree free hosting accepts imports through phpMyAdmin and blocks direct MySQL connections from a locally running API.
+The API listens on loopback port 3001 by default. Set `VITE_API_URL` in `UI/.env` if you change the API address. Keep database credentials in the API environment.
+
+## Play and back up a story
+
+- In **New project**, select **Start with the key-and-door example** to play the sample story. Create a blank project to write your own.
+- Add scenes, link them in **Outgoing links**, and use **State changes on entry** and **Show when all match** to gate a choice. Use **Play from start** or **Play this scene** to see the path, state, and hidden links. A playtest started mid-story begins with empty state and applies that scene's effects.
+- Save the project, then choose **Download HTML**. Open the file in a browser or upload it to a static host. Linked audio uses its original URL and needs connectivity.
+- Choose **Back up project** to download the editable draft, including unsaved changes. Use **Import backup** in the project library to restore it under a new alias.
+
+## Preserve migrated and published stories
+
+The migration adds InnoDB revision storage alongside the legacy tables. It creates revision 1 once per legacy game and reports orphan rows by their source identifiers. Imported projects carry the source rows and warnings in editable backups. Studio saves write new revisions only. Pause legacy edits when you migrate the database you plan to edit. Keep the database backup and original tables so you can recover source data. To recover changes made after migration, retain the new revision table or export editable backups before restoring an older database.
+
+For existing public links get the UI and API back on their existing URLs. Run the API with `APP_MODE=playback`, and point `EXPORTS_DIR` at the existing export folder if it is outside `API/exportedGames`. Keep each game's complete folder. The API serves `/exports/:alias/index.html` without a database. Build the public UI with `VITE_API_URL` set to that API address, and keep the frontend's SPA fallback so `/:alias` still opens its embed.
+
+If you need the old editor on a backup database, set `APP_MODE=legacy` and `SESSION_SECRET` in the API environment, and set `VITE_EDITOR_MODE=legacy` in the UI. This editor writes to the legacy tables. Use the studio for changes you want in versioned storage.
+
+## Verify changes
+
+Run `npm --prefix API test` and `npm --prefix UI run build` from the repository root.

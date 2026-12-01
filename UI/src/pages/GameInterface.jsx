@@ -121,8 +121,8 @@ class GameInterface extends Component {
 			result = currentnode;
 		}
 		// if (result !== undefined && currentnode.children) {
-		if (currentnode.children) {
-			currentnode.children.forEach(c => {
+		if (currentnode.children || currentnode._children) {
+			(currentnode.children || currentnode._children).forEach(c => {
 				if (!result) result = this.findNode(c, id)
 			})
 		}
@@ -135,8 +135,8 @@ class GameInterface extends Component {
 		// let toReset = this.findNode(this.treeRef._data, currentnode.id);
 		// toReset.attributes.modified = 0;
 
-		if (currentnode.children) {
-			currentnode.children.forEach(c => {
+		if (currentnode.children || currentnode._children) {
+			(currentnode.children || currentnode._children).forEach(c => {
 				this.resetModified(c)
 			})
 		}
@@ -152,8 +152,8 @@ class GameInterface extends Component {
 			else	currentnode.attributes.skipto = newSkip.id;
 			currentnode.attributes.modified = 1;
 		}
-		if (currentnode.children) {
-			currentnode.children.forEach(c => {
+		if (currentnode.children || currentnode._children) {
+			(currentnode.children || currentnode._children).forEach(c => {
 				this.updateSkipID(c)
 			})
 		}
@@ -177,8 +177,8 @@ class GameInterface extends Component {
 				}
 			}
 		}
-		if (currentnode.children) {
-			currentnode.children.forEach(c => {
+		if (currentnode.children || currentnode._children) {
+			(currentnode.children || currentnode._children).forEach(c => {
 				this.updateSkipIDCondition(c)
 			})
 		}
@@ -188,8 +188,8 @@ class GameInterface extends Component {
 		currentnode.attributes.id = currentnode.id;
 		if(currentnode.hasOwnProperty("parent"))
 			currentnode.attributes.prev_page = currentnode.parent.id;
-		if (currentnode.children) {
-			currentnode.children.forEach(c => {
+		if (currentnode.children || currentnode._children) {
+			(currentnode.children || currentnode._children).forEach(c => {
 				this.updateID(c)
 			})
 		}
@@ -303,11 +303,10 @@ class GameInterface extends Component {
 
 	    while(stack.length !== 0) {
 	        var node = stack.pop();
-	        var nodeAdjust = node.name.replace(/'/g, "''") // prevents errors from appearing is a user uses apostrophe in the content
 	        var entry = {
 				game_id: this.state.id,
 				title: "",
-				content: nodeAdjust,
+				content: node.name,
 				decision: "",
 				page_num: node.id,
 				prev_page: 0,
@@ -323,7 +322,7 @@ class GameInterface extends Component {
 				entry.decision = node.attributes.decision;
 			if (node.parent !== undefined) { // Not the root node
 				entry.prev_page = node.parent.id;
-				if (node.parent.children.length > 1)
+				if ((node.parent.children || node.parent._children).length > 1)
 					entry.decision = "Y";
 				else	entry.decision = "N";
 			}
@@ -337,13 +336,8 @@ class GameInterface extends Component {
 	        if (node.attributes.nodeSound !== undefined || node.attributes.nodeSound !== "")
 				entry.nodeSound = node.attributes.nodeSound;
 	        array.push(entry);
-	        if(node.children === undefined || node.children.length === 0)
-	            continue;
-	        else {
-	            for(var i = node.children.length - 1; i >= 0; i--) {
-	                stack.push(node.children[i]);
-	            }
-	        }
+	        const children = node.children || node._children || [];
+	        for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]);
 	    }
 	    return array;
 	}
@@ -369,8 +363,8 @@ class GameInterface extends Component {
 				// console.log(res.data);
 				alert("Success");
 			})
-			.catch((e) => {
-				// console.log("Failed")
+			.catch(() => {
+				alert("Could not save the game.");
 			});
 	}
 

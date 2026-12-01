@@ -1,6 +1,7 @@
 // import React, { Component } from 'react';
 import React from 'react';
 import logo from './Assets/InitLogo.png';
+import Studio from './pages/Studio/Studio';
 import {/* BrowserRouter, Link,*/ Route, Switch } from 'react-router-dom';
 
 // import Questions from './Questions/Questions';
@@ -16,7 +17,7 @@ import useToken from './useToken';
 
 import Navbar from './nav/Navbar';
 
-function App() {
+function LegacyApp() {
 	const { token, setToken } = useToken();
 	let gameNameMod = "/" + sessionStorage.getItem("gameName");
 
@@ -92,4 +93,20 @@ function App() {
 // 	}
 // }
 
-export default App;
+export default function App() {
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+    if (local && import.meta.env.VITE_EDITOR_MODE === 'legacy') return <LegacyApp />;
+    return (
+        <Switch>
+            <Route exact path="/about/engine"><About /></Route>
+            <Route exact path="/:id"><Embed /></Route>
+            <Route exact path="/">
+                {local ? <Studio /> : <main className="studio-public">
+                    <img src={logo} alt="TextSimEngine" />
+                    <a href="/about/engine">About TextSimEngine</a>
+                </main>}
+            </Route>
+            <Route component={NotFound} />
+        </Switch>
+    );
+}
