@@ -145,6 +145,10 @@
 .studio-rules { display: grid; gap: .5rem; }
 .studio-links-heading { padding-top: .6rem; border-top: 1px solid var(--line); }
 .studio-playtest { min-width: 0; }
+.studio-play-dialog { width: min(26rem, calc(100% - 2rem)); padding: 1.25rem; border: 1px solid var(--blue); color: var(--ink); }
+.studio-play-dialog::backdrop { background: #060b2680; }
+.studio-play-options { display: grid; gap: .5rem; margin: 1rem 0; }
+.studio-play-dialog form { display: flex; justify-content: flex-end; }
 .studio-public { display: grid; place-content: center; justify-items: center; gap: 1.2rem; }
 .studio-public img { width: min(32rem, 88vw); }
 @media (max-width: 760px) {

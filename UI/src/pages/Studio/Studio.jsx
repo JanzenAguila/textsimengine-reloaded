@@ -2,21 +2,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import logo from '../../Assets/InitLogo.png';
 import StoryMap from './StoryMap';
-import Playtest from './Playtest';
+import Playtest, { PlaytestDialog } from './Playtest';
 import { SERVER } from '../../config';
 import SceneEditor, { SceneLinks, sceneName } from './SceneEditor';
 import './studio.css';
 
-async function request(path, method = 'GET', data) {
+async function request(path, method = 'GET', data, accept = 'application/json') {
     const response = await fetch(SERVER + '/studio' + path, {
         method,
-        ...(data === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        headers: { Accept: accept, ...(data === undefined ? {} : { 'Content-Type': 'application/json' }) },
+        ...(data === undefined ? {} : { body: JSON.stringify(data) })
     });
     if (!response.ok) {
         const body = await response.json().catch(() => ({}));
         throw new Error(body.error || 'The studio request failed (' + response.status + ').');
     }
-    return response.json();
+    return accept === 'text/html' ? response.text() : response.json();
 }
 
 const projectPath = alias => '/projects/' + encodeURIComponent(alias);
@@ -74,6 +75,7 @@ export default function Studio() {
     const [search, setSearch] = useState('');
     const [history, setHistory] = useState({ past: [], future: [] });
     const [preview, setPreview] = useState('');
+    const [choosePlayLocation, setChoosePlayLocation] = useState(false);
     const [status, setStatus] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(true);
@@ -176,7 +178,35 @@ export default function Studio() {
     }
 
     function play(start) {
+        setChoosePlayLocation(false);
         task(async () => setPreview(await request('/preview', 'POST', { story, start })));
+    }
+
+    function playInNewTab(draft, start) {
+        setChoosePlayLocation(false);
+        // Reserve the tab during the click so the request can finish without a popup blocker.
+        const tab = window.open('', '_blank');
+        if (!tab) {
+            setError('The browser blocked the playtest tab. Allow pop-ups for this editor and try again.');
+            return;
+        }
+        tab.opener = null;
+        task(async () => {
+            try {
+                const html = await request('/preview', 'POST', { story: draft, start }, 'text/html');
+                if (tab.closed) return;
+                const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+                tab.location.replace(url);
+                const timer = window.setInterval(() => {
+                    if (!tab.closed) return;
+                    URL.revokeObjectURL(url);
+                    window.clearInterval(timer);
+                }, 1000);
+            } catch (error) {
+                tab.close();
+                throw error;
+            }
+        });
     }
 
     const scene = story?.scenes.find(item => item.id === sceneId) ?? story?.scenes.find(item => item.id === story.start);
@@ -265,7 +295,7 @@ export default function Studio() {
                 <div className="studio-row">
                     <button type="button" disabled={busy || !history.past.length} onClick={undo}>Undo</button>
                     <button type="button" disabled={busy || !history.future.length} onClick={redo}>Redo</button>
-                    <button type="button" disabled={busy} onClick={() => play()}>Play from start</button>
+                    <button type="button" disabled={busy} onClick={() => setChoosePlayLocation(true)}>Play from start</button>
                     <button type="button" disabled={busy} onClick={() => downloadBackup(project.alias, story)}>Back up project</button>
                     <button type="button" disabled={!canDownload} title={dirty ? 'Save changes before downloading HTML' : undefined}
                         onClick={() => window.location.assign(SERVER + '/studio' + projectPath(project.alias) + '/playable?revision=' + project.revision)}>Download HTML</button>
@@ -290,7 +320,8 @@ export default function Studio() {
                         </button>)}</nav>
                 </aside>
                 <div className="studio-edit">
-                    {preview && <Playtest preview={preview} onClose={() => setPreview('')} />}
+                    {preview && <Playtest preview={preview} busy={busy}
+                        onNewTab={() => playInNewTab(preview.story, preview.start)} onClose={() => setPreview('')} />}
                     <SceneLinks story={story} scene={scene} openScene={setSceneId} />
                     <div className="studio-row">
                         <button type="button" disabled={busy} onClick={() => play(scene.id)}>Play this scene</button>
@@ -308,5 +339,7 @@ export default function Studio() {
                 </div>
             </div>
         </>}
+        <PlaytestDialog open={choosePlayLocation} onClose={() => setChoosePlayLocation(false)}
+            onInline={() => play()} onNewTab={() => playInNewTab(story)} />
     </main>;
 }
