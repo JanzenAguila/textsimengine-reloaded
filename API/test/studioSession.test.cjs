@@ -6,9 +6,9 @@ const http = require('node:http');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 const express = require('express');
-const hostedStudio = require('../hostedStudio');
+const studioSession = require('../studioSession');
 
-test('hosted Studio sessions are scoped to the game whose credentials were verified', async () => {
+async function verifyStudioSession(hosted) {
     const app = express();
     const store = {
         authenticate: async (alias, password) =>
@@ -17,23 +17,23 @@ test('hosted Studio sessions are scoped to the game whose credentials were verif
             assert.equal(password, 'new-game-password');
             return { alias };
         },
-        list: () => { throw new Error('Hosted Studio must never list every project'); },
         open: async alias => ({ alias }),
         save: async alias => ({ alias })
     };
-    app.use('/studio', hostedStudio(store), express.json(), require('../routes/studioRouter')(store, { hosted: true }));
+    app.use('/studio', studioSession(store, { hosted }), express.json(), require('../routes/studioRouter')(store));
     const id = 'textsim-' + randomUUID();
     const socketPath = process.platform === 'win32' ? '\\\\.\\pipe\\' + id : path.join(tmpdir(), id);
     const server = app.listen(socketPath);
     try {
         await once(server, 'listening');
-        const host = 'studio.example';
+        const host = hosted ? 'studio.example' : 'localhost:3000';
+        const origin = (hosted ? 'https://' : 'http://') + host;
         const request = (path, options = {}) => new Promise((resolve, reject) => {
             const req = http.request({
                 socketPath,
                 path: '/studio' + path,
                 method: options.method,
-                headers: { Host: host, 'X-Forwarded-Proto': 'https', ...options.headers }
+                headers: { Host: host, ...(hosted && { 'X-Forwarded-Proto': 'https' }), ...options.headers }
             }, res => {
                 let body = '';
                 res.setEncoding('utf8');
@@ -44,9 +44,9 @@ test('hosted Studio sessions are scoped to the game whose credentials were verif
             req.on('error', reject);
             req.end(options.body);
         });
-        const submit = (path, body, origin = 'https://' + host) => request(path, {
+        const submit = (path, body, requestOrigin = origin) => request(path, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', Origin: origin },
+            headers: { 'Content-Type': 'application/json', Origin: requestOrigin },
             body: JSON.stringify(body)
         });
         const signIn = (alias, password, origin) => submit('/session', { alias, password }, origin);
@@ -67,7 +67,9 @@ test('hosted Studio sessions are scoped to the game whose credentials were verif
         assert.equal(signedIn.status, 200);
         assert.deepEqual(await signedIn.json(), { alias: 'private-project' });
         const [sessionCookie] = signedIn.headers['set-cookie'];
-        for (const attribute of ['HttpOnly', 'Secure', 'SameSite=Strict']) assert.ok(sessionCookie.includes(attribute));
+        for (const attribute of ['HttpOnly', 'SameSite=Strict']) assert.ok(sessionCookie.includes(attribute));
+        assert.equal(sessionCookie.includes('; Secure'), hosted);
+        assert.equal(sessionCookie.startsWith('__Host-'), hosted);
         const headers = { Cookie: sessionCookie.split(';')[0] };
         assert.deepEqual(await (await request('/session', { headers })).json(), { alias: 'private-project' });
         assert.deepEqual(await (await request('/project?game=private-project', { headers })).json(), { alias: 'private-project' });
@@ -93,4 +95,7 @@ test('hosted Studio sessions are scoped to the game whose credentials were verif
     } finally {
         await new Promise(resolve => server.close(resolve));
     }
-});
+}
+
+test('hosted Studio sessions are scoped to the authenticated game', () => verifyStudioSession(true));
+test('local Studio scopes game access through an HTTP browser session', () => verifyStudioSession(false));

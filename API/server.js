@@ -30,14 +30,14 @@ if (!hosted && mode !== 'playback') {
         if (!loopback.has(req.hostname) || (origin && !localOrigin(origin))) return res.sendStatus(403);
         next();
     });
-    app.use(cors({ origin: (origin, done) => done(null, Boolean(origin && localOrigin(origin))) }));
+    if (mode === 'legacy') app.use(cors({ origin: (origin, done) => done(null, Boolean(origin && localOrigin(origin))) }));
 }
 let ready = Promise.resolve();
 if (mode === 'studio' || hosted) {
     const store = require('./models/studioStore');
-    ready = store.setup({ initializeGames: hosted });
-    if (hosted) app.use('/studio', require('./hostedStudio')(store));
-    app.use('/studio', express.json({ limit: '8mb' }), require('./routes/studioRouter')(store, { hosted }));
+    ready = store.setup({ initializeGames: true });
+    app.use('/studio', require('./studioSession')(store, { hosted }));
+    app.use('/studio', express.json({ limit: '8mb' }), require('./routes/studioRouter')(store));
 } else if (mode === 'legacy') {
     if (!process.env.SESSION_SECRET) throw new Error('Missing environment variable SESSION_SECRET');
     app.use(express.json({ limit: '8mb' }));

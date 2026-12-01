@@ -32,7 +32,7 @@ function CredentialField({ label, type = 'text', inputRef, ...props }) {
     </div>;
 }
 
-export default function HostedStudio() {
+export default function GameLogin() {
     const [project, setProject] = useState(null);
     const [checking, setChecking] = useState(true);
     const [checkError, setCheckError] = useState('');

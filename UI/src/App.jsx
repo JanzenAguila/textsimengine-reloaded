@@ -1,8 +1,7 @@
 import React, { lazy, Suspense } from 'react';
 import logo from './Assets/InitLogo.png';
 import { Route, Switch } from 'react-router-dom';
-import Studio from './pages/Studio/Studio';
-import HostedStudio from './pages/Studio/HostedStudio';
+import GameLogin from './pages/Studio/GameLogin';
 import NotFound from './pages/NotFound/NotFound';
 import Embed from './pages/Embed/Embed';
 import About from './pages/About/About';
@@ -20,7 +19,7 @@ export default function App() {
             <Route exact path="/about/engine"><About /></Route>
             <Route exact path="/:id"><Embed /></Route>
             <Route exact path="/">
-                {import.meta.env.VITE_EDITOR_MODE === 'hosted-studio' ? <HostedStudio /> : local ? <Studio /> : <main className="studio-public">
+                {local || import.meta.env.VITE_EDITOR_MODE === 'hosted-studio' ? <GameLogin /> : <main className="studio-public">
                     <img src={logo} alt="TextSimEngine" />
                     <a href="/about/engine">About TextSimEngine</a>
                     <ThemeSelect />

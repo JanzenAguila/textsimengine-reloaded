@@ -6,13 +6,16 @@ TextSimEngine Studio creates branching stories on your computer. It saves editab
 
 Use Node.js 22.12 or later and a local MySQL or MariaDB database.
 
-1. For a new database, import `textsimengine.sql` into an empty database. The dump drops and recreates the legacy tables. For an existing database, start with a restored copy of your own backup instead.
+1. Create an empty database for new games. To work with legacy games, restore a copy of your database backup. The bundled `textsimengine.sql` is a legacy sample that drops and recreates its tables when imported.
 2. Copy `API/.env.example` to `API/.env`. Set the database host, database name, user, and password. Set overrides in `API/.env.local` if needed.
 3. Run `npm --prefix API ci` and `npm --prefix UI ci` from the repository root.
-4. Run `npm --prefix API run migrate:stories`. Keep the migration report and review any warnings. Open each imported project in the restored copy before migrating the database you plan to edit.
-5. Run `npm --prefix API start` and `npm --prefix UI run dev` in separate terminals. Open `http://localhost:3000`.
+4. Run `npm --prefix API start` and `npm --prefix UI run dev` in separate terminals. Open `http://localhost:3000` and log in with the game's alias and password.
 
-The API listens on loopback port 3001 by default. Set `VITE_API_URL` in `UI/.env` if you change the API address. Keep database credentials in the API environment.
+The API listens on loopback port 3001 by default. If you change its port, set `STUDIO_API_URL` in `UI/.env` to the corresponding loopback URL. Keep database credentials in the API environment.
+
+Create games and restore editable backups from the login page. Each game has its own credentials. The page lists up to eight recently opened aliases in the current browser. Select an alias to fill it in, then enter that game's password.
+
+Legacy games use their stored passwords. Studio imports an unmigrated legacy game after a successful login when the source tables are present. For a Studio game created or restored before per-game login, a database administrator can set its initial password. From a trusted shell with access to the Studio database, supply the new password through the `STUDIO_GAME_PASSWORD` environment variable and run `npm --prefix API run setup:game-password -- <game-alias>`. The command updates only an existing game whose password is empty.
 
 Use the **Theme** menu to choose **System**, **Light**, or **Dark**. The app remembers your choice in this browser. In-app playtests follow the app theme, and new-tab playtests use the choice selected when you open them. Downloaded Studio HTML follows the reader's system setting. Previously published legacy stories use their original styles.
 
@@ -33,10 +36,6 @@ Use the **Theme** menu to choose **System**, **Light**, or **Dark**. The app rem
 4. Set the health check path to `/health` and deploy. Studio creates its tables on first startup. To move an editable project from another Studio, download it with **Back up project** and restore it with **Import backup**.
 5. Under **Public Networking**, generate a domain for the app service. Open its HTTPS URL and log in with a game's alias and password to open it in Studio. Run a single app replica. Sessions last up to 12 hours and end when the app restarts or the author signs out.
 
-Create games and restore editable backups from the login page. Each game has its own credentials. The page lists up to eight recently opened aliases in the current browser. Select an alias to fill it in, then enter that game's password.
-
-Legacy games use their stored passwords. Studio imports an unmigrated legacy game after a successful login when the source tables are present. For a Studio game created or restored before per-game login, a database administrator can set its initial password. From a trusted shell with access to the Studio database, supply the new password through the `STUDIO_GAME_PASSWORD` environment variable and run `npm --prefix API run setup:game-password -- <game-alias>`. The command updates only an existing game whose password is empty.
-
 ## Play and back up a story
 
 - In **New project**, select **Start with the key-and-door example** to play the sample story. Create a blank project to write your own.
@@ -44,7 +43,7 @@ Legacy games use their stored passwords. Studio imports an unmigrated legacy gam
 - Use **Play this scene** to start mid-story with empty state and apply that scene's effects. Open the arrow on the right of either playtest to inspect variables, the path, and hidden links.
 - The in-editor player, new-tab player, and downloaded HTML share a reading layout. The footer uses numbered scene titles such as **Two** or **Page 2**. Other scenes receive the next unused number in scene list order.
 - Save the project, then choose **Download HTML**. Open the file in a browser or upload it to a static host. Linked audio uses its original URL and needs connectivity.
-- Choose **Back up project** to download the editable draft, including unsaved changes. Use **Import backup** in the project library to restore it under a new alias.
+- Choose **Back up project** to download the editable draft, including unsaved changes. Use **Import backup** on the login page to restore it under a new alias.
 
 ## Preserve migrated and published stories
 

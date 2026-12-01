@@ -2,16 +2,17 @@ const { randomBytes } = require('node:crypto');
 const express = require('express');
 const session = require('express-session');
 
-const cookieName = '__Host-textsim-studio';
-const cookieOptions = { httpOnly: true, secure: true, sameSite: 'strict', path: '/' };
 const sessionLifetime = 12 * 60 * 60 * 1000;
-module.exports = function hostedStudio(store) {
+module.exports = function studioSession(store, { hosted }) {
     const router = express.Router();
+    const cookieName = hosted ? '__Host-textsim-studio' : 'textsim-studio-local';
+    const cookieOptions = { httpOnly: true, secure: hosted, sameSite: 'strict', path: '/' };
+    const protocol = hosted ? 'https' : 'http';
 
     router.use((req, res, next) => {
         res.set('Cache-Control', 'no-store');
         const origin = req.get('Origin');
-        if (origin && origin !== `https://${req.get('Host')}`) return res.sendStatus(403);
+        if (origin && origin !== `${protocol}://${req.get('Host')}`) return res.sendStatus(403);
         next();
     });
     router.use(session({
@@ -19,7 +20,7 @@ module.exports = function hostedStudio(store) {
         secret: randomBytes(32).toString('hex'),
         resave: false,
         saveUninitialized: false,
-        proxy: true,
+        proxy: hosted,
         cookie: { ...cookieOptions, maxAge: sessionLifetime }
     }));
 
@@ -74,7 +75,7 @@ module.exports = function hostedStudio(store) {
     });
     router.use((error, _req, res, _next) => {
         const status = error.status ?? 500;
-        if (status >= 500) console.error('Hosted Studio login failed:', error.code || error.name);
+        if (status >= 500) console.error('Studio login failed:', error.code || error.name);
         res.status(status).json({ error: status >= 500 ? 'Studio could not open your game. Try again.' : error.message });
     });
     return router;

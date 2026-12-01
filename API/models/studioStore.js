@@ -36,15 +36,6 @@ function addRevision(connection, game, revision, story) {
         [game.id, revision, story.name, JSON.stringify(story)]);
 }
 
-async function list() {
-    const rows = await query(pool, 'SELECT g.alias, r.name, r.revision FROM games g LEFT JOIN story_revisions r ' +
-        'ON r.game_id = g.id AND r.revision = (SELECT MAX(revision) FROM story_revisions WHERE game_id = g.id) ORDER BY g.alias');
-    return {
-        projects: rows.filter(row => row.revision !== null),
-        pendingMigration: rows.filter(row => row.revision === null).map(row => row.alias)
-    };
-}
-
 async function open(alias, revision) {
     const criteria = revision === undefined ? '' : ' AND r.revision = ?';
     const [row] = await query(pool, 'SELECT g.alias, r.revision, r.document FROM games g JOIN story_revisions r ' +
@@ -124,4 +115,4 @@ async function migrate() {
     return { projects, orphanVariables, orphanConditions, orphanPages };
 }
 
-module.exports = { setup, authenticate, list, open, create, save, migrate };
+module.exports = { setup, authenticate, open, create, save, migrate };
