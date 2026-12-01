@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import logo from '../../Assets/InitLogo.png';
 import StoryMap from './StoryMap';
 import Playtest, { PlaytestDialog } from './Playtest';
+import { playerStory } from '../../../../API/player/story-data.mjs';
 import { SERVER } from '../../config';
 import SceneEditor, { SceneLinks, sceneName } from './SceneEditor';
 import './studio.css';
@@ -179,7 +180,12 @@ export default function Studio() {
 
     function play(start) {
         setChoosePlayLocation(false);
-        task(async () => setPreview(await request('/preview', 'POST', { story, start })));
+        setError('');
+        try {
+            setPreview(playerStory(story, start));
+        } catch (failure) {
+            setError(failure.message);
+        }
     }
 
     function playInNewTab(draft, start) {

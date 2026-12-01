@@ -1,13 +1,5 @@
-const { validateStory } = require('./story');
+const { playerStory } = require('../player/story-data.mjs');
 const { mountPlayer, playerStyles } = require('../player/runtime.mjs');
-
-function playerStory(story, start) {
-    validateStory(story);
-    if (start !== undefined && !story.scenes.some(scene => scene.id === start)) {
-        throw Object.assign(new Error('Playtest start scene does not exist.'), { status: 400 });
-    }
-    return { story: { version: story.version, name: story.name, scenes: story.scenes, start: story.start }, start };
-}
 
 function playableHtml(story, start) {
     const data = JSON.stringify(playerStory(story, start)).replace(/</g, '\\u003c');

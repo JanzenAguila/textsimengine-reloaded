@@ -67,6 +67,7 @@ export function mountPlayer(root, story, { start, debug = false, onScene }) {
 
     function visit(id) {
         const scene = scenes.get(id);
+        const stateOpen = debug && root.querySelector('details')?.open;
         scene.effects.forEach(apply);
         trace.push(scene.title || scene.id);
         root.replaceChildren();
@@ -74,6 +75,21 @@ export function mountPlayer(root, story, { start, debug = false, onScene }) {
         element(header, 'p', story.name);
         const reset = element(header, 'button', 'Restart');
         reset.onclick = restart;
+        let stateContent;
+        if (debug) {
+            const inspector = element(root, 'details');
+            inspector.className = 'playtest-state';
+            inspector.open = Boolean(stateOpen);
+            const summary = element(inspector, 'summary');
+            summary.setAttribute('aria-label', 'Playtest state');
+            const hint = element(summary, 'span', 'Playtest state');
+            hint.className = 'playtest-state-hint';
+            hint.setAttribute('aria-hidden', 'true');
+            const arrow = element(summary, 'span', '›');
+            arrow.className = 'playtest-state-arrow';
+            arrow.setAttribute('aria-hidden', 'true');
+            stateContent = element(inspector, 'div');
+        }
         const heading = element(root, 'h1', scene.title || 'Untitled scene');
         heading.tabIndex = -1;
         const prose = element(root, 'div');
@@ -115,8 +131,6 @@ export function mountPlayer(root, story, { start, debug = false, onScene }) {
         }
         const actions = element(root, 'div');
         actions.className = 'choices';
-        const inspector = debug && element(root, 'details');
-        if (inspector) inspector.open = true;
 
         function refresh() {
             for (const [span, name, fallback] of bindings) span.textContent = values.get(name) ?? fallback;
@@ -134,18 +148,24 @@ export function mountPlayer(root, story, { start, debug = false, onScene }) {
                 button.onclick = () => visit(choice.target);
             }
             if (!visible.length) element(actions, 'p', 'End of this path.');
-            if (inspector) {
-                inspector.replaceChildren();
-                element(inspector, 'summary', 'Playtest state');
-                element(inspector, 'p', 'Path · ' + trace.join(' → '));
-                element(inspector, 'pre', values.size ? Array.from(values, ([name, value]) => name + ' = ' + JSON.stringify(value)).join('\n') : 'No variables set');
+            if (stateContent) {
+                stateContent.replaceChildren();
+                element(stateContent, 'h2', 'Variables');
+                if (values.size) {
+                    const variables = element(stateContent, 'dl');
+                    for (const [name, value] of values) {
+                        element(variables, 'dt', name);
+                        element(variables, 'dd', JSON.stringify(value));
+                    }
+                } else element(stateContent, 'p', 'No variables set');
+                element(stateContent, 'p', 'Path · ' + trace.join(' → '));
                 for (const choice of scene.choices.filter(link => !visible.includes(link))) {
                     const failed = choice.when.find(rule => !matches(rule));
                     const blocked = choice.hiddenWhen.find(matches);
                     const format = rule => rule.variable + ' ' + rule.operator + ' ' + JSON.stringify(rule.value);
                     const reason = choice.concealed ? 'empty legacy label' : failed ? 'requires ' + format(failed)
                         : blocked ? 'hidden when ' + format(blocked) : 'another continuation takes priority';
-                    element(inspector, 'p', (choice.label || 'Untitled link') + ' · ' + reason);
+                    element(stateContent, 'p', (choice.label || 'Untitled link') + ' · ' + reason);
                 }
             }
         }
@@ -173,5 +193,8 @@ export const playerStyles =
         'button:hover,button:focus-visible{color:#fff}button:hover::before,button:focus-visible::before{transform:translateY(0)}:focus-visible{outline:3px solid #235caa;outline-offset:3px}' +
         'header button{font-size:.75em}.prose{white-space:pre-wrap;overflow-wrap:anywhere}.prose,.choices{animation:arrival .45s ease-out}' +
         '@keyframes arrival{from{opacity:0}to{opacity:1}}.choices{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:.65rem;margin-top:1.25rem}.choices button{max-width:100%;white-space:pre-wrap}' +
-        'audio{display:block;width:min(100%,26rem);margin:1rem auto}input{max-width:100%;border:0;border-bottom:1px solid #777}details{border-top:1px solid #ddd;margin-top:1.5rem;padding-top:1rem;font-size:.8em;text-align:left}pre{white-space:pre-wrap}' +
+        'audio{display:block;width:min(100%,26rem);margin:1rem auto}input{max-width:100%;border:0;border-bottom:1px solid #777}' +
+        '.playtest-state{margin-top:.5rem;font-size:.8em;text-align:left}.playtest-state summary{display:grid;place-items:center;position:relative;margin-left:auto;width:2rem;height:2rem;border:1px solid #7f97b5;list-style:none;cursor:pointer}.playtest-state summary::-webkit-details-marker{display:none}' +
+        '.playtest-state-hint{visibility:hidden;position:absolute;right:calc(100% + .5rem);white-space:nowrap;padding:.15rem .4rem;background:#060b26;color:#fff}.playtest-state summary:hover .playtest-state-hint,.playtest-state summary:focus-visible .playtest-state-hint{visibility:visible}' +
+        '.playtest-state-arrow{font-size:1.5rem;line-height:1}.playtest-state[open] .playtest-state-arrow{transform:rotate(90deg)}.playtest-state>div{margin-top:.6rem;padding:.65rem .85rem;background:#f3f7fd}.playtest-state h2{font-size:1em;margin:0}.playtest-state dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.15rem .6rem}.playtest-state dt{font-weight:600}.playtest-state dd{margin:0;white-space:pre-wrap}' +
         '@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}';
