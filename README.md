@@ -29,7 +29,7 @@ Use the **Theme** menu to choose **System**, **Light**, or **Dark**. The app rem
    DB_NAME=${{MySQL.MYSQLDATABASE}}
    ```
 
-3. Set `STUDIO_USER` and a unique `STUDIO_PASSWORD` of at least 24 characters on the app service. The Dockerfile sets `APP_MODE=hosted-studio`. Remove any conflicting `APP_MODE` override. Leave `PORT` for Railway to supply.
+3. Set `STUDIO_USER` and a strong, unique `STUDIO_PASSWORD` on the app service. Use a username without a colon. The Dockerfile sets `APP_MODE=hosted-studio`. Remove any conflicting `APP_MODE` override. If you set a target port for the public domain, set `PORT` to the same value.
 4. Set the health check path to `/health` and deploy. Studio creates its tables on first startup. To move an editable project from another Studio, download it with **Back up project** and restore it with **Import backup**.
 5. Under **Public Networking**, generate a domain for the app service. Open its HTTPS URL and sign in with the Studio credentials. Everyone who has these credentials can open and edit all projects in that Studio.
 

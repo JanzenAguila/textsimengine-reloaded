@@ -1,9 +1,9 @@
 const { createHash, timingSafeEqual } = require('node:crypto');
 
 module.exports = function requireStudioLogin(user, password) {
-    if (!user || user.includes(':') || !password || password.length < 24) {
-        throw new Error('Set STUDIO_USER and a STUDIO_PASSWORD of at least 24 characters.');
-    }
+    if (!user?.trim()) throw new Error('Set STUDIO_USER.');
+    if (user.includes(':')) throw new Error('STUDIO_USER cannot contain a colon.');
+    if (!password?.trim()) throw new Error('Set STUDIO_PASSWORD.');
     const digest = value => createHash('sha256').update(value).digest();
     const expected = digest(Buffer.from(`${user}:${password}`));
 
