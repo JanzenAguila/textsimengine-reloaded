@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { promisify } = require('node:util');
 const bcrypt = require('bcrypt');
-const mysql = require('mysql');
+const mysql = require('mysql2');
 
 test('game login requires a matching password', async (context) => {
     const password = 'fixture-password';

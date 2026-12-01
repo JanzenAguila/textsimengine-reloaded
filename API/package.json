@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local server.js",
     "test": "node --test",
-    "migrate:stories": "node --env-file-if-exists=.env --env-file-if-exists=.env.local migrate-stories.js"
+    "migrate:stories": "node --env-file-if-exists=.env --env-file-if-exists=.env.local migrate-stories.js",
+    "setup:game-password": "node --env-file-if-exists=.env --env-file-if-exists=.env.local setup-game-password.js"
   },
   "keywords": [
     "Game",
@@ -22,6 +23,6 @@
     "cors": "^2.8.6",
     "express": "^4.22.3",
     "express-session": "^1.19.0",
-    "mysql": "^2.18.1"
+    "mysql2": "^3.26.0"
   }
 }
