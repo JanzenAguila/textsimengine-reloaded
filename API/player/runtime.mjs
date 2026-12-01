@@ -1,9 +1,45 @@
+const smallNumbers = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
+    'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const tens = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+function numberFromTitle(title) {
+    const text = title.trim().toLowerCase().replace(/[\s-]+/g, ' ').replace(/^page /, '');
+    if (/^\d+$/.test(text)) {
+        const number = Number(text);
+        return Number.isSafeInteger(number) && number > 0 ? number : undefined;
+    }
+    const small = smallNumbers.indexOf(text);
+    if (small > 0) return small;
+    const [tensWord, unitsWord, ...extra] = text.split(' ');
+    const decade = tens.indexOf(tensWord);
+    const units = unitsWord === undefined ? 0 : smallNumbers.indexOf(unitsWord);
+    if (decade >= 0 && units >= 0 && units < 10 && !extra.length && unitsWord !== 'zero') {
+        return (decade + 2) * 10 + units;
+    }
+}
+
+export function numberStoryPages(scenes) {
+    const pages = new Map();
+    const reserved = new Set();
+    for (const scene of scenes) {
+        const number = numberFromTitle(scene.title);
+        if (number === undefined || reserved.has(number)) continue;
+        pages.set(scene.id, number);
+        reserved.add(number);
+    }
+    let next = 1;
+    for (const scene of scenes) {
+        if (pages.has(scene.id)) continue;
+        while (reserved.has(next)) next++;
+        pages.set(scene.id, next++);
+    }
+    return pages;
+}
+
 export function mountPlayer(root, story, { start, debug = false, onScene }) {
     const document = root.ownerDocument;
-    const scenes = new Map(story.scenes.map((scene, index) => {
-        const number = Number.isSafeInteger(scene.legacyPage) && scene.legacyPage > 0 ? scene.legacyPage : index + 1;
-        return [scene.id, { scene, number }];
-    }));
+    const scenes = new Map(story.scenes.map(scene => [scene.id, scene]));
+    const pageNumbers = numberStoryPages(story.scenes);
     const values = new Map();
     const trace = [];
     const tags = new Set(['B', 'BLOCKQUOTE', 'BR', 'CODE', 'DIV', 'EM', 'H1', 'H2', 'H3', 'HR',
@@ -69,7 +105,8 @@ export function mountPlayer(root, story, { start, debug = false, onScene }) {
     }
 
     function visit(id) {
-        const { scene, number } = scenes.get(id);
+        const scene = scenes.get(id);
+        const number = pageNumbers.get(id);
         const stateOpen = debug && root.querySelector('details')?.open;
         scene.effects.forEach(apply);
         trace.push(scene.title || scene.id);

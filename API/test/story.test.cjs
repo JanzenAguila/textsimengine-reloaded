@@ -4,6 +4,20 @@ const { test } = require('node:test');
 const { createStory, validateStory } = require('../models/story');
 const { migrateLegacy } = require('../models/legacyStory');
 const { playableHtml } = require('../models/player');
+const { numberStoryPages } = require('../player/runtime.mjs');
+
+test('page numbers follow numbered titles rather than legacy link IDs', () => {
+    const scenes = [
+        { id: 'legacy-page-1', title: 'One', legacyPage: 1 },
+        { id: 'legacy-page-2', title: 'Twenty-three', legacyPage: 2 },
+        { id: 'legacy-page-44', title: 'Two', legacyPage: 44 },
+        { id: 'unmarked', title: 'The garden' },
+        { id: 'duplicate', title: 'Page 2' },
+        { id: 'numeric', title: 'Page 3' }
+    ];
+    const numbers = numberStoryPages(scenes);
+    assert.deepEqual(scenes.map(scene => numbers.get(scene.id)), [1, 23, 2, 4, 5, 3]);
+});
 
 test('legacy choices keep order, exclude matching children, and retain typed redirects and source rows', () => {
     const game = { id: 9, name: 'A gate', alias: 'gate' };
