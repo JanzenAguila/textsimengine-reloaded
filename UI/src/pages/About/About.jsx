@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import logo from '../../Assets/InitLogo.png';
 import * as FaIcons from "react-icons/fa";
 import "./style.css";
 
@@ -64,7 +65,7 @@ export default function About() {
 					<a href="#end">End of page</a><br />
 				</div>
 			</div>
-			<img src={require("../../Assets/InitLogo.png")} alt="TextSimEngine" id="logo" />
+			<img src={logo} alt="TextSimEngine" id="logo" />
 			<div id="aboutApp">
 				<h1>About the app</h1>
 				<hr width="50%" />

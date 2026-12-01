@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import logo from '../Assets/InitLogo.png';
 import * as FaIcons from "react-icons/fa";
 import * as AiIcons from "react-icons/ai";
 import * as FiIcons from "react-icons/fi";
@@ -33,7 +34,7 @@ function Navbar() {
 						<FaIcons.FaBars onClick={showSidebar} />
 					</Link>
 					<Link to="/" className="menu-bars" style={{color:"#fff"}}>
-						<img src={require("../Assets/InitLogo.png")} alt="TextSimEngine" style={{"maxHeight": "70px"}}/>
+						<img src={logo} alt="TextSimEngine" style={{"maxHeight": "70px"}}/>
 					</Link>
 				</div>
 				<nav className={sidebar ? "nav-menu active" : "nav-menu"}>

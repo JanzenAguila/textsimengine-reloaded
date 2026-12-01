@@ -23,19 +23,15 @@ Game.checkAlias = function checkAlias(alias, res) {
 }
 
 Game.login = function login(alias, password, res) {
+	const invalidCredentials = 'Incorrect Game name and/or Password!';
 	sql.query('SELECT id, name, alias, password_crypt FROM games WHERE alias = ?', [alias], function(err, result) {
-		if (result.length > 0) {
-			bcrypt.compare(password, String(result[0].password_crypt), function(err, result1) {
-				if(err){
-					res(err, null);
-				}
-				else {
-					res(null, result);
-				}
-			});
-		} else {
-			res('Incorrect Game name and/or Password!');
-		}
+		if (result.length === 0) return res(invalidCredentials);
+
+		bcrypt.compare(password, String(result[0].password_crypt), function(err, matches) {
+			if (err) return res(err, null);
+			if (!matches) return res(invalidCredentials);
+			res(null, result);
+		});
 	});
 }
 

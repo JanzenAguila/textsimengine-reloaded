@@ -1,6 +1,5 @@
 const express = require("express");
 const session = require("express-session");
-const bodyParser = require("body-parser");
 const path = require("path");
 const cors = require('cors');
 const port = process.env.PORT || process.env.port || 3001;
@@ -26,11 +25,8 @@ app.use(
 	}
 ));
 
-app.use(bodyParser.urlencoded({extended : true}));
-app.use(bodyParser.json());
-
+app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(function(req, res, next) {

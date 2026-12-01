@@ -1,5 +1,6 @@
 // import React, { Component } from 'react';
 import React from 'react';
+import logo from './Assets/InitLogo.png';
 import {/* BrowserRouter, Link,*/ Route, Switch } from 'react-router-dom';
 
 // import Questions from './Questions/Questions';
@@ -35,7 +36,7 @@ function App() {
 					<Route exact path="/">
 						<div className="start">
 							<div className="startItems" style={{"width": "75%", "margin": "auto", "textAlign": "center", "marginTop": "100px"}}>
-								<div style={{"marginBottom": "50px"}}><img src={require("./Assets/InitLogo.png")} alt="TextSimEngine" style={{"maxWidth": "100%", "maxHeight": "100%"}} /></div>
+								<div style={{"marginBottom": "50px"}}><img src={logo} alt="TextSimEngine" style={{"maxWidth": "100%", "maxHeight": "100%"}} /></div>
 								<div style={{"width": "100%", "display": "table"}}>
 									<div style={{"display": "table-row"}}>
 										<div className="fadeItems">
