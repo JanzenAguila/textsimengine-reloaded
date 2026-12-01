@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local server.js",
     "test": "node --test",
-    "migrate:stories": "node --env-file-if-exists=.env --env-file-if-exists=.env.local migrate-stories.js"
+    "migrate:stories": "node --env-file-if-exists=.env --env-file-if-exists=.env.local migrate-stories.js",
+    "setup:game-password": "node --env-file-if-exists=.env --env-file-if-exists=.env.local setup-game-password.js"
   },
   "keywords": [
     "Game",

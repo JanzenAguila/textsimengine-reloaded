@@ -13,8 +13,11 @@ if (!['studio', 'legacy', 'playback', 'hosted-studio'].includes(mode)) throw new
 
 if (hosted) {
     app.get('/health', (_req, res) => res.sendStatus(200));
-    const requireStudioLogin = require('./hostedStudio');
-    app.use(requireStudioLogin(process.env.STUDIO_USER, process.env.STUDIO_PASSWORD));
+    app.use((_req, res, next) => {
+        res.set('X-Content-Type-Options', 'nosniff');
+        res.set('X-Frame-Options', 'DENY');
+        next();
+    });
 } else {
     app.use('/exports', express.static(exportsRoot));
 }
@@ -29,15 +32,15 @@ if (!hosted && mode !== 'playback') {
     });
     app.use(cors({ origin: (origin, done) => done(null, Boolean(origin && localOrigin(origin))) }));
 }
-if (mode !== 'playback') app.use(express.json({ limit: '8mb' }));
-
 let ready = Promise.resolve();
 if (mode === 'studio' || hosted) {
     const store = require('./models/studioStore');
     ready = store.setup({ initializeGames: hosted });
-    app.use('/studio', require('./routes/studioRouter'));
+    if (hosted) app.use('/studio', require('./hostedStudio')(store));
+    app.use('/studio', express.json({ limit: '8mb' }), require('./routes/studioRouter')(store, { hosted }));
 } else if (mode === 'legacy') {
     if (!process.env.SESSION_SECRET) throw new Error('Missing environment variable SESSION_SECRET');
+    app.use(express.json({ limit: '8mb' }));
     app.use(session({ secret: process.env.SESSION_SECRET, resave: false, saveUninitialized: false }));
     app.use('/game', require('./routes/gameRouter'));
     app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'views/create_game.html')));

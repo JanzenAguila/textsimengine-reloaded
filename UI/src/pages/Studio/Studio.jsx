@@ -11,7 +11,7 @@ import SceneEditor, { SceneLinks, sceneName } from './SceneEditor';
 import './studio.css';
 import { ThemeSelect, useTheme } from '../../theme';
 
-async function request(path, method = 'GET', data) {
+export async function request(path, method = 'GET', data) {
     const response = await fetch(SERVER + '/studio' + path, {
         method,
         ...(data === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
@@ -20,14 +20,14 @@ async function request(path, method = 'GET', data) {
         const body = await response.json().catch(() => ({}));
         throw new Error(body.error || 'The studio request failed (' + response.status + ').');
     }
-    return response.json();
+    return response.status === 204 ? undefined : response.json();
 }
 
 const projectPath = alias => '/projects/' + encodeURIComponent(alias);
 const backupFormat = 'textsimengine-project';
 const newScene = title => ({ id: crypto.randomUUID(), title, text: '', format: 'text', audio: '', effects: [], choices: [] });
 
-function starterStory(name) {
+export function starterStory(name) {
     const start = newScene('At the gate');
     const key = newScene('You have the key');
     const noKey = newScene('You left the key');
@@ -45,6 +45,21 @@ function starterStory(name) {
         scene.choices = [link('Unlock the door', door, [{ variable: 'hasKey', operator: '=', value: true }]), link('Go home', end)];
     }
     return { version: 1, name, start: start.id, scenes: [start, key, noKey, door, end] };
+}
+
+export async function readProjectBackup(file) {
+    let data;
+    try {
+        data = JSON.parse(await file.text());
+    } catch (error) {
+        if (error instanceof SyntaxError) throw new Error('The backup file could not be read as JSON.');
+        throw error;
+    }
+    if (data?.format !== backupFormat || typeof data.alias !== 'string' || data.story?.version !== 1 || typeof data.story.name !== 'string') {
+        throw new Error('Choose a version 1 TextSimEngine project backup.');
+    }
+    const alias = data.alias.replace(/[^a-zA-Z0-9_-]/g, '-').replace(/^[^a-zA-Z0-9]+/, '').slice(0, 75) || 'story';
+    return { alias: alias + '-copy', name: data.story.name, story: data.story };
 }
 
 function downloadBackup(alias, story) {
@@ -70,20 +85,21 @@ function unreachableScenes(story) {
     return new Set(story.scenes.filter(scene => !seen.has(scene.id)).map(scene => scene.id));
 }
 
-export default function Studio() {
+export default function Studio({ initialProject, onSignOut }) {
     const { preference } = useTheme();
+    const hosted = Boolean(initialProject);
     const [library, setLibrary] = useState({ projects: [], pendingMigration: [] });
-    const [project, setProject] = useState(null);
-    const [story, setStory] = useState(null);
-    const [sceneId, setSceneId] = useState(null);
+    const [project, setProject] = useState(initialProject ?? null);
+    const [story, setStory] = useState(initialProject?.story ?? null);
+    const [sceneId, setSceneId] = useState(initialProject?.story.start ?? null);
     const [search, setSearch] = useState('');
     const [history, setHistory] = useState({ past: [], future: [] });
     const [preview, setPreview] = useState('');
     const [choosePlayLocation, setChoosePlayLocation] = useState(false);
-    const [status, setStatus] = useState('');
+    const [status, setStatus] = useState(hosted ? 'Opened revision ' + initialProject.revision + '.' : '');
     const [error, setError] = useState('');
-    const [busy, setBusy] = useState(true);
-    const [showLibrary, setShowLibrary] = useState(true);
+    const [busy, setBusy] = useState(!hosted);
+    const [showLibrary, setShowLibrary] = useState(!hosted);
     const [form, setForm] = useState(null);
     const fileInput = useRef(null);
     const sceneTitle = useRef(null);
@@ -93,11 +109,13 @@ export default function Studio() {
         setBusy(true);
         setError('');
         try { await action(); } catch (failure) {
-            setError(failure instanceof TypeError ? 'Could not reach the local studio. Check that the API is running and retry.' : failure.message);
+            setError(failure instanceof TypeError ? 'Could not reach the Studio API. Try again.' : failure.message);
         } finally { setBusy(false); }
     }
 
-    useEffect(() => { task(async () => setLibrary(await request('/projects'))); }, []);
+    useEffect(() => {
+        if (!hosted) task(async () => setLibrary(await request('/projects')));
+    }, [hosted]);
 
     useEffect(() => {
         if (!dirty) return;
@@ -147,15 +165,10 @@ export default function Studio() {
         event.target.value = '';
         if (!file) return;
         try {
-            const data = JSON.parse(await file.text());
-            if (data.format !== backupFormat || typeof data.alias !== 'string' || data.story?.version !== 1 || typeof data.story.name !== 'string') {
-                throw new Error('Choose a version 1 TextSimEngine project backup.');
-            }
-            const alias = data.alias.replace(/[^a-zA-Z0-9_-]/g, '-').replace(/^[^a-zA-Z0-9]+/, '').slice(0, 75) || 'story';
-            setForm({ alias: alias + '-copy', name: data.story.name, story: data.story });
+            setForm(await readProjectBackup(file));
             setError('');
         } catch (failure) {
-            setError(failure instanceof SyntaxError ? 'The backup file could not be read as JSON.' : failure.message);
+            setError(failure.message);
         }
     }
 
@@ -172,7 +185,8 @@ export default function Studio() {
 
     function save() {
         task(async () => {
-            const next = await request(projectPath(project.alias), 'PUT', { story, revision: project.revision });
+            const path = hosted ? '/project?game=' + encodeURIComponent(project.alias) : projectPath(project.alias);
+            const next = await request(path, 'PUT', { story, revision: project.revision });
             setProject(next);
             setStory(next.story);
             setLibrary(old => ({ ...old, projects: old.projects.map(item =>
@@ -243,11 +257,14 @@ export default function Studio() {
         <header className="studio-header">
             {!inLibrary && <img className="studio-brand" src={logo} alt="TextSimEngine" />}
             <div className="studio-row">
-                {project && <button type="button" onClick={() => setShowLibrary(!showLibrary)} disabled={busy}>
+                {!hosted && project && <button type="button" onClick={() => setShowLibrary(!showLibrary)} disabled={busy}>
                     {inLibrary ? 'Return to editor' : 'Project library'}
                 </button>}
                 <a href="/about/engine#help" target="_blank" rel="noreferrer">Help</a>
                 <ThemeSelect />
+                {onSignOut && <button type="button" disabled={busy} onClick={() => {
+                    if (!dirty || window.confirm('Discard unsaved edits and sign out?')) task(onSignOut);
+                }}>Sign out</button>}
             </div>
         </header>
         {error && <p className="studio-error" role="alert">{error}</p>}
@@ -301,7 +318,12 @@ export default function Studio() {
                     <button type="button" disabled={busy} onClick={() => setChoosePlayLocation(true)}>Play from start</button>
                     <button type="button" disabled={busy} onClick={() => downloadBackup(project.alias, story)}>Back up project</button>
                     <button type="button" disabled={!canDownload} title={dirty ? 'Save changes before downloading HTML' : undefined}
-                        onClick={() => window.location.assign(SERVER + '/studio' + projectPath(project.alias) + '/playable?revision=' + project.revision)}>Download HTML</button>
+                        onClick={() => {
+                            const route = hosted ? '/project' : projectPath(project.alias);
+                            const params = new URLSearchParams({ revision: project.revision });
+                            if (hosted) params.set('game', project.alias);
+                            window.location.assign(SERVER + '/studio' + route + '/playable?' + params);
+                        }}>Download HTML</button>
                     <button type="button" className="studio-primary" disabled={busy || !dirty} onClick={save}>Save</button>
                 </div>
                 {story.scenes.some(item => item.audio) && <p className="studio-hint">Audio URLs need a network connection during playback.</p>}

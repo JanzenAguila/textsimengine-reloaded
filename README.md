@@ -29,9 +29,13 @@ Use the **Theme** menu to choose **System**, **Light**, or **Dark**. The app rem
    DB_NAME=${{MySQL.MYSQLDATABASE}}
    ```
 
-3. Set `STUDIO_USER` and a strong, unique `STUDIO_PASSWORD` on the app service. Use a username without a colon. The Dockerfile sets `APP_MODE=hosted-studio`. Remove any conflicting `APP_MODE` override. If you set a target port for the public domain, set `PORT` to the same value.
+3. The Dockerfile sets `APP_MODE=hosted-studio`. Remove any conflicting `APP_MODE` override. If you set a target port for the public domain, set `PORT` to the same value.
 4. Set the health check path to `/health` and deploy. Studio creates its tables on first startup. To move an editable project from another Studio, download it with **Back up project** and restore it with **Import backup**.
-5. Under **Public Networking**, generate a domain for the app service. Open its HTTPS URL and sign in with the Studio credentials. Everyone who has these credentials can open and edit all projects in that Studio.
+5. Under **Public Networking**, generate a domain for the app service. Open its HTTPS URL and log in with a game's alias and password to open it in Studio. Run a single app replica. Sessions last up to 12 hours and end when the app restarts or the author signs out.
+
+Create games and restore editable backups from the login page. Each game has its own credentials. The page lists up to eight recently opened aliases in the current browser. Select an alias to fill it in, then enter that game's password.
+
+Legacy games use their stored passwords. Studio imports an unmigrated legacy game after a successful login when the source tables are present. For a Studio game created or restored before per-game login, a database administrator can set its initial password. From a trusted shell with access to the Studio database, supply the new password through the `STUDIO_GAME_PASSWORD` environment variable and run `npm --prefix API run setup:game-password -- <game-alias>`. The command updates only an existing game whose password is empty.
 
 ## Play and back up a story
 
