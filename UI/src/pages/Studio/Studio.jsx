@@ -1,5 +1,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
+import logo from '../../Assets/InitLogo.png';
+import StoryMap from './StoryMap';
 import { SERVER } from '../../config';
 import SceneEditor, { SceneLinks, sceneName } from './SceneEditor';
 import './studio.css';
@@ -201,22 +203,26 @@ export default function Studio() {
 
     const unreachable = story ? unreachableScenes(story) : new Set();
     const canDownload = project && !dirty && !busy;
-    return <main className="studio">
+    const inLibrary = showLibrary || !story;
+    useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [inLibrary]);
+
+    return <main className={inLibrary ? "studio studio-home" : "studio"}>
         <header className="studio-header">
-            <div className="studio-brand"><span className="studio-mark" aria-hidden="true">T</span><span>TextSimEngine <small>Studio</small></span></div>
+            {!inLibrary && <img className="studio-brand" src={logo} alt="TextSimEngine" />}
             <div className="studio-row">
-                <button type="button" onClick={() => setShowLibrary(!showLibrary)} disabled={!project || busy}>
-                    {showLibrary ? 'Return to editor' : 'Project library'}
-                </button>
-                <a href="/about/engine" target="_blank" rel="noreferrer">Legacy guide</a>
+                {project && <button type="button" onClick={() => setShowLibrary(!showLibrary)} disabled={busy}>
+                    {inLibrary ? 'Return to editor' : 'Project library'}
+                </button>}
+                <a href="/about/engine#help" target="_blank" rel="noreferrer">Help</a>
             </div>
         </header>
         {error && <p className="studio-error" role="alert">{error}</p>}
         <p role="status" className="studio-status">{busy ? 'Working…' : dirty ? 'Unsaved changes' : status}</p>
 
-        {showLibrary || !story ? <section className="studio-library">
+        {inLibrary ? <section className="studio-library">
+            <img className="studio-home-logo" src={logo} alt="TextSimEngine" />
             <div className="studio-row studio-between">
-                <div><h1>Project library</h1><p className="studio-muted">Create, open, or restore a branching story.</p></div>
+                <h1>Project library</h1>
                 <div className="studio-row">
                     <button type="button" className="studio-primary" disabled={busy} onClick={() => setForm({ alias: '', name: '' })}>New project</button>
                     <button type="button" disabled={busy} onClick={() => fileInput.current.click()}>Import backup</button>
@@ -237,9 +243,9 @@ export default function Studio() {
             {library.pendingMigration.length > 0 && <p className="studio-notice">{library.pendingMigration.length} legacy project(s) await migration. Run <code>npm --prefix API run migrate:stories</code> from the repository after backing up the source database.</p>}
             <div className="studio-projects">
                 {library.projects.map(item => <div className="studio-card studio-project" key={item.alias}>
-                    <h2>{item.name}</h2><p>{item.alias} · Revision {item.revision}</p>
+                    <div><h2>{item.name}</h2><p>{item.alias} · Revision {item.revision}</p></div>
                     <div className="studio-row">
-                        <button type="button" disabled={busy} onClick={() => open(item.alias)}>Open {item.name}</button>
+                        <button type="button" disabled={busy} aria-label={'Open ' + item.name} onClick={() => open(item.alias)}>Open</button>
                         <button type="button" disabled={busy} onClick={() => task(async () => {
                             const source = await request(projectPath(item.alias));
                             const alias = item.alias.replace(/[^a-zA-Z0-9_-]/g, '-').replace(/^[^a-zA-Z0-9]+/, '').slice(0, 75) || 'story';
@@ -250,6 +256,7 @@ export default function Studio() {
                 {!library.projects.length && !busy && !error && <p className="studio-muted">Your projects will appear here.</p>}
             </div>
             <button type="button" disabled={busy} onClick={() => task(async () => setLibrary(await request('/projects')))}>Refresh projects</button>
+            <footer><a href="/about/engine">About TextSimEngine</a><span>Janzen Christian Aguila</span></footer>
         </section> : <>
             <div className="studio-toolbar">
                 <label>Project name <input disabled={busy} value={story.name}
@@ -266,10 +273,11 @@ export default function Studio() {
                 {story.scenes.some(item => item.audio) && <p className="studio-hint">Audio URLs need a network connection during playback.</p>}
             </div>
 
+            <StoryMap key={project.alias} story={story} scene={scene} openScene={setSceneId}
+                addScene={() => addScene()} disabled={busy} />
             <div className="studio-workspace">
                 <aside className="studio-card studio-outline">
-                    <div className="studio-row studio-between"><h2>Scenes</h2>
-                        <button type="button" disabled={busy} onClick={() => addScene()}>Add scene</button></div>
+                    <h2>Scenes</h2>
                     <label>Find a scene <input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
                     <nav aria-label="Scene outline">{story.scenes.filter(item =>
                         (item.title + '\n' + item.text).toLowerCase().includes(search.toLowerCase())).map(item =>

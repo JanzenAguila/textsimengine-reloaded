@@ -176,14 +176,16 @@ function playableHtml(story, { start, debug = false } = {}) {
         '<meta name="viewport" content="width=device-width, initial-scale=1">' +
         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; media-src https: http:">' +
         '<title>TextSimEngine Story</title><style>' +
-        '*{box-sizing:border-box}body{margin:0;padding:clamp(1rem,6vw,4rem) 1rem;background:#f5f2e9;color:#292a25;font:17px/1.65 system-ui,sans-serif}' +
-        'main{max-width:42rem;margin:auto;background:#fffdf6;padding:clamp(1.25rem,5vw,3rem);border:1px solid #d7d3c5;border-radius:16px}' +
-        'header{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid #dedacd;padding-bottom:.7rem}' +
-        'header p{margin:0;color:#4f6555;font-weight:700}h1{font:normal clamp(1.8rem,5vw,3rem)/1.15 Georgia,serif;margin:1.1rem 0}' +
-        'button,input{font:inherit}button{cursor:pointer;border:1px solid #55745e;border-radius:6px;background:#edf2e9;color:#203a2a;padding:.45rem .8rem;text-align:left}' +
-        'button:hover{background:#dbe9d9}:focus-visible{outline:3px solid #276a47;outline-offset:3px}.prose{white-space:pre-wrap;overflow-wrap:anywhere}' +
-        '.choices{display:grid;gap:.6rem;margin-top:1.5rem}audio{display:block;width:100%;margin-top:1rem}input{max-width:100%}' +
-        'details{border-top:1px solid #dedacd;margin-top:1.5rem;padding-top:1rem;font-size:.9rem}pre{white-space:pre-wrap}' +
+        '*{box-sizing:border-box}body{margin:0;padding:clamp(2rem,12vh,9rem) 1rem 3rem;background:#fff;color:#141414;text-align:center;font:clamp(16px,1.9vw,22px)/1.6 system-ui,sans-serif}' +
+        'main{max-width:44rem;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid #ddd;padding-bottom:.7rem;text-align:left}' +
+        'header p{margin:0;color:#060b26;font-size:.85em;font-weight:700}h1{font-size:clamp(1.5rem,4vw,2.3rem);margin:1.15em 0 .5em}button,input{font:inherit}' +
+        'button{cursor:pointer;position:relative;isolation:isolate;border:2px solid #141414;overflow:hidden;background:#fff;color:#141414;padding:.3rem .85rem;transition:color .25s ease}' +
+        'button::before{content:"";position:absolute;inset:0;background:#444;transform:translateY(100%);transition:transform .25s ease;z-index:-1}' +
+        'button:hover,button:focus-visible{color:#fff}button:hover::before,button:focus-visible::before{transform:translateY(0)}:focus-visible{outline:3px solid #235caa;outline-offset:3px}' +
+        'header button{font-size:.75em}.prose{white-space:pre-wrap;overflow-wrap:anywhere}.prose,.choices{animation:arrival .45s ease-out}' +
+        '@keyframes arrival{from{opacity:0}to{opacity:1}}.choices{display:grid;justify-items:center;gap:.65rem;margin-top:1.25rem}' +
+        'audio{display:block;width:min(100%,26rem);margin:1rem auto}input{max-width:100%;border:0;border-bottom:1px solid #777}details{border-top:1px solid #ddd;margin-top:1.5rem;padding-top:1rem;font-size:.8em;text-align:left}pre{white-space:pre-wrap}' +
+        '@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}' +
         '</style></head><body><main></main><script type="application/json" id="story-data">' + data +
         '</script><script>const {story,start,debug}=JSON.parse(document.getElementById("story-data").textContent);(' +
         mountPlayer.toString() + ')(story,{start,debug});</script></body></html>';

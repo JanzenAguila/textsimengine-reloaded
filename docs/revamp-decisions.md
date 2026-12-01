@@ -38,4 +38,4 @@ The key-and-door story is the acceptance fixture. The first full story the user 
 
 The studio uses MySQL or MariaDB for versioned story snapshots. Legacy migration runs on demand and preserves project aliases, page numbers, and source rows. The studio owns writes after migration. The playback deployment serves existing export directories independently of the database.
 
-The story document stores scenes, state changes, and ordered links. A matching conditional Next takes priority over ordinary choices. Preview and HTML export use the same player. The first scene graph shows incoming and outgoing links around the selected scene.
+The story document stores scenes, state changes, and ordered links. A matching conditional Next takes priority over ordinary choices. Preview and HTML export use the same player. The story map shows the full graph. Selecting a scene opens its inspector and lists its incoming and outgoing links.

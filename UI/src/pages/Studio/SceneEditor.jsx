@@ -1,34 +1,26 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import Rules from './Rules';
 
 export const sceneName = scene => scene?.title || 'Untitled scene';
 const kindLabel = { choice: 'Choice', skip: 'Skip', continue: 'Conditional next' };
 
 export function SceneLinks({ story, scene, openScene }) {
-    const [filter, setFilter] = useState('all');
     const byId = new Map(story.scenes.map(item => [item.id, item]));
     const incoming = story.scenes.flatMap(from => from.choices.filter(choice => choice.target === scene.id)
         .map(choice => ({ scene: from, choice })));
     const outgoing = scene.choices.map(choice => ({ scene: byId.get(choice.target), choice }));
-    const visible = links => links.filter(link => filter === 'all' || link.choice.kind === filter);
-    const render = links => visible(links).map(({ scene: linked, choice }) => <button key={choice.id} type="button"
+    const render = links => links.map(({ scene: linked, choice }) => <button key={choice.id} type="button"
         onClick={() => openScene(linked.id)}>
         <strong>{sceneName(linked)}</strong><span>{kindLabel[choice.kind]} · {choice.label || 'Next'}</span>
     </button>);
 
-    return <section className="studio-card studio-map" aria-label="Scene graph">
-        <div className="studio-row studio-between">
-            <h2>Scene graph</h2>
-            <label>Link type <select value={filter} onChange={event => setFilter(event.target.value)}>
-                <option value="all">All links</option>
-                {Object.entries(kindLabel).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-            </select></label>
-        </div>
+    return <section className="studio-card studio-map" aria-label="Selected scene links">
+        <h2>Scene links</h2>
         <div className="studio-graph">
-            <div><h3>Incoming</h3>{visible(incoming).length ? render(incoming) : <span>None</span>}</div>
+            <div><h3>Incoming</h3>{incoming.length ? render(incoming) : <span>None</span>}</div>
             <div className="studio-graph-current"><span>Selected scene</span><strong>{sceneName(scene)}</strong></div>
-            <div><h3>Outgoing</h3>{visible(outgoing).length ? render(outgoing) : <span>None</span>}</div>
+            <div><h3>Outgoing</h3>{outgoing.length ? render(outgoing) : <span>None</span>}</div>
         </div>
     </section>;
 }
