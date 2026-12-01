@@ -3,22 +3,23 @@ import React, { useEffect, useRef, useState } from 'react';
 import logo from '../../Assets/InitLogo.png';
 import StoryMap from './StoryMap';
 import Playtest, { PlaytestDialog } from './Playtest';
+import { renderPlayerDocument } from '../../../../API/player/document.mjs';
+import runtimeSource from '../../../../API/player/runtime.mjs?raw';
 import { playerStory } from '../../../../API/player/story-data.mjs';
 import { SERVER } from '../../config';
 import SceneEditor, { SceneLinks, sceneName } from './SceneEditor';
 import './studio.css';
 
-async function request(path, method = 'GET', data, accept = 'application/json') {
+async function request(path, method = 'GET', data) {
     const response = await fetch(SERVER + '/studio' + path, {
         method,
-        headers: { Accept: accept, ...(data === undefined ? {} : { 'Content-Type': 'application/json' }) },
-        ...(data === undefined ? {} : { body: JSON.stringify(data) })
+        ...(data === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
     });
     if (!response.ok) {
         const body = await response.json().catch(() => ({}));
         throw new Error(body.error || 'The studio request failed (' + response.status + ').');
     }
-    return accept === 'text/html' ? response.text() : response.json();
+    return response.json();
 }
 
 const projectPath = alias => '/projects/' + encodeURIComponent(alias);
@@ -190,29 +191,22 @@ export default function Studio() {
 
     function playInNewTab(draft, start) {
         setChoosePlayLocation(false);
-        // Reserve the tab during the click so the request can finish without a popup blocker.
-        const tab = window.open('', '_blank');
-        if (!tab) {
-            setError('The browser blocked the playtest tab. Allow pop-ups for this editor and try again.');
-            return;
+        setError('');
+        try {
+            const html = renderPlayerDocument(playerStory(draft, start), runtimeSource, { debug: true });
+            const tab = window.open('', '_blank');
+            if (!tab) throw new Error('The browser blocked the playtest tab. Allow pop-ups for this editor and try again.');
+            tab.opener = null;
+            const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+            tab.location.replace(url);
+            const timer = window.setInterval(() => {
+                if (!tab.closed) return;
+                URL.revokeObjectURL(url);
+                window.clearInterval(timer);
+            }, 1000);
+        } catch (failure) {
+            setError(failure.message);
         }
-        tab.opener = null;
-        task(async () => {
-            try {
-                const html = await request('/preview', 'POST', { story: draft, start }, 'text/html');
-                if (tab.closed) return;
-                const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-                tab.location.replace(url);
-                const timer = window.setInterval(() => {
-                    if (!tab.closed) return;
-                    URL.revokeObjectURL(url);
-                    window.clearInterval(timer);
-                }, 1000);
-            } catch (error) {
-                tab.close();
-                throw error;
-            }
-        });
     }
 
     const scene = story?.scenes.find(item => item.id === sceneId) ?? story?.scenes.find(item => item.id === story.start);

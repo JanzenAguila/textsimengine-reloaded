@@ -74,8 +74,9 @@ export function mountPlayer(root, story, { start, debug = false, onScene }) {
         scene.effects.forEach(apply);
         trace.push(scene.title || scene.id);
         root.replaceChildren();
-        const toolbar = element(root, 'div');
-        toolbar.className = 'player-tools';
+        const toolbar = element(root, 'header');
+        toolbar.className = debug ? 'player-tools has-state' : 'player-tools';
+        element(toolbar, 'p', story.name);
         const reset = element(toolbar, 'button', 'Restart');
         reset.onclick = restart;
         let stateContent;
@@ -193,17 +194,37 @@ export function mountPlayer(root, story, { start, debug = false, onScene }) {
     restart();
 }
 
-export const playerStyles =
-        '*{box-sizing:border-box}.textsim-player{margin:0;padding:1rem;background:#fff;color:#141414;text-align:center;overflow-wrap:anywhere;font:clamp(16px,2vw,22px)/1.5 "Times New Roman",serif}' +
-        'main{position:relative;max-width:44rem;margin:auto}.player-tools{display:flex;align-items:center;min-height:2rem}.story-page{display:grid;grid-template-rows:1fr auto;gap:2rem;min-height:clamp(18rem,65vh,38rem);padding:2rem 0 1rem}.story-content{align-self:center}.page-number{color:#555;font-size:.9rem;font-variant-numeric:tabular-nums}' +
-        'button,input{font:inherit}' +
-        'button{cursor:pointer;position:relative;isolation:isolate;border:2px solid #141414;overflow:hidden;background:#fff;color:#141414;padding:.3rem .85rem;transition:color .25s ease}' +
-        'button::before{content:"";position:absolute;inset:0;background:#444;transform:translateY(100%);transition:transform .25s ease;z-index:-1}' +
-        'button:hover,button:focus-visible{color:#fff}button:hover::before,button:focus-visible::before{transform:translateY(0)}:focus-visible{outline:3px solid #235caa;outline-offset:3px}' +
-        '.player-tools button{font:14px system-ui,sans-serif;padding:.25rem .45rem;border-width:1px}.prose{white-space:pre-wrap;overflow-wrap:anywhere}.prose,.choices{animation:arrival .45s ease-out}' +
-        '@keyframes arrival{from{opacity:0}to{opacity:1}}.choices{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:.65rem;margin-top:1.25rem}.choices button{max-width:100%;white-space:pre-wrap}' +
-        'audio{display:block;width:min(100%,26rem);margin:1rem auto}input{max-width:100%;border:0;border-bottom:1px solid #777}' +
-        '.playtest-state{font:14px/1.5 system-ui,sans-serif;text-align:left}.playtest-state summary{display:grid;place-items:center;position:absolute;top:0;right:0;width:2rem;height:2rem;border:1px solid #7f97b5;list-style:none;cursor:pointer}.playtest-state summary::-webkit-details-marker{display:none}' +
-        '.playtest-state-hint{visibility:hidden;position:absolute;right:calc(100% + .5rem);white-space:nowrap;padding:.15rem .4rem;background:#060b26;color:#fff}.playtest-state summary:hover .playtest-state-hint,.playtest-state summary:focus-visible .playtest-state-hint{visibility:visible}' +
-        '.playtest-state-arrow{font-size:1.5rem;line-height:1}.playtest-state[open] .playtest-state-arrow{transform:rotate(90deg)}.playtest-state>div{margin-top:.6rem;padding:.65rem .85rem;background:#f3f7fd}.playtest-state h2{font-size:1em;margin:0}.playtest-state dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.15rem .6rem}.playtest-state dt{font-weight:600}.playtest-state dd{margin:0;white-space:pre-wrap}' +
-        '@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}';
+export const playerStyles = `
+* { box-sizing: border-box; }
+.textsim-player { margin: 0; padding: clamp(1rem, 6vw, 4rem) 1rem; background: #f3f0e7; color: #141d35; font: 17px/1.65 system-ui, sans-serif; text-align: left; overflow-wrap: anywhere; }
+body.textsim-player { min-height: 100vh; }
+main { --card-padding: clamp(1rem, 5vw, 3rem); position: relative; max-width: 42rem; margin: auto; padding: var(--card-padding); border: 1px solid #d8d1c1; border-radius: 16px; background: #fffdf6; }
+.player-tools { display: flex; align-items: center; justify-content: space-between; gap: .65rem; border-bottom: 1px solid #d8d1c1; padding-bottom: .7rem; }
+.player-tools.has-state { padding-right: 2.5rem; }
+.player-tools p { margin: 0; color: #183d73; font-weight: 700; }
+.story-page { margin-top: 1.35rem; }
+.story-page:focus { outline: none; }
+.prose { white-space: pre-wrap; }
+button, input { font: inherit; }
+button, .playtest-state summary { cursor: pointer; border: 1px solid #45699a; border-radius: 6px; background: #e9eff8; color: #142e56; }
+button { padding: .45rem .8rem; text-align: left; }
+button:hover, .playtest-state summary:hover { background: #dce8f8; }
+:focus-visible { outline: 3px solid #235caa; outline-offset: 3px; }
+.choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin-top: 1.5rem; }
+.choices button { max-width: 100%; white-space: pre-wrap; }
+.page-number { margin-top: 1.5rem; text-align: center; color: #4c5f7b; font-size: .85rem; font-variant-numeric: tabular-nums; }
+audio { display: block; width: 100%; margin-top: 1rem; }
+input { max-width: 100%; }
+.playtest-state { font-size: .85rem; }
+.playtest-state summary { display: grid; place-items: center; position: absolute; top: calc(var(--card-padding) + .3rem); right: var(--card-padding); width: 2rem; height: 2rem; list-style: none; }
+.playtest-state summary::-webkit-details-marker { display: none; }
+.playtest-state-hint { visibility: hidden; position: absolute; top: calc(100% + .75rem); right: 0; z-index: 1; white-space: nowrap; padding: .15rem .4rem; border-radius: 3px; background: #060b26; color: #fff; }
+.playtest-state summary:hover .playtest-state-hint, .playtest-state summary:focus-visible .playtest-state-hint { visibility: visible; }
+.playtest-state-arrow { font-size: 1.5rem; line-height: 1; }
+.playtest-state[open] .playtest-state-arrow { transform: rotate(90deg); }
+.playtest-state > div { margin-top: .65rem; padding: .65rem .85rem; border: 1px solid #bdcce4; border-radius: 6px; background: #edf3fb; }
+.playtest-state h2 { font-size: 1em; margin: 0; }
+.playtest-state dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .15rem .6rem; }
+.playtest-state dt { font-weight: 600; }
+.playtest-state dd { margin: 0; white-space: pre-wrap; }
+`;

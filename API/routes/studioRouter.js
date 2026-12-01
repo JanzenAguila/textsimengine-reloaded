@@ -30,7 +30,7 @@ router.get('/projects/:alias/playable', action(async (req, res) => {
 router.post('/preview', action((req, res) => {
     const { story, start } = req.body;
     res.vary('Accept');
-    if (req.accepts(['json', 'html']) === 'html') return res.type('html').send(playableHtml(story, start));
+    if (req.accepts(['json', 'html']) === 'html') return res.type('html').send(playableHtml(story, start, { debug: true }));
     res.json(playerStory(story, start));
 }));
 
