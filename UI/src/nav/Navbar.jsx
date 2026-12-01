@@ -9,6 +9,7 @@ import "./Navbar.css";
 import { IconContext } from "react-icons";
 
 import Logout from '../pages/Logout/Logout';
+import { ThemeSelect } from '../theme';
 
 function Navbar() {
 	const [sidebar, setSidebar] = useState(false);
@@ -36,6 +37,7 @@ function Navbar() {
 					<Link to="/" className="menu-bars" style={{color:"#fff"}}>
 						<img src={logo} alt="TextSimEngine" style={{"maxHeight": "70px"}}/>
 					</Link>
+					<ThemeSelect />
 				</div>
 				<nav className={sidebar ? "nav-menu active" : "nav-menu"}>
 					<ul className="nav-menu-items" onClick={showSidebar}>

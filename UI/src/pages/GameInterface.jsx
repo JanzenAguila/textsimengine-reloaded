@@ -121,8 +121,8 @@ class GameInterface extends Component {
 			result = currentnode;
 		}
 		// if (result !== undefined && currentnode.children) {
-		if (currentnode.children) {
-			currentnode.children.forEach(c => {
+		if (currentnode.children || currentnode._children) {
+			(currentnode.children || currentnode._children).forEach(c => {
 				if (!result) result = this.findNode(c, id)
 			})
 		}
@@ -135,8 +135,8 @@ class GameInterface extends Component {
 		// let toReset = this.findNode(this.treeRef._data, currentnode.id);
 		// toReset.attributes.modified = 0;
 
-		if (currentnode.children) {
-			currentnode.children.forEach(c => {
+		if (currentnode.children || currentnode._children) {
+			(currentnode.children || currentnode._children).forEach(c => {
 				this.resetModified(c)
 			})
 		}
@@ -152,8 +152,8 @@ class GameInterface extends Component {
 			else	currentnode.attributes.skipto = newSkip.id;
 			currentnode.attributes.modified = 1;
 		}
-		if (currentnode.children) {
-			currentnode.children.forEach(c => {
+		if (currentnode.children || currentnode._children) {
+			(currentnode.children || currentnode._children).forEach(c => {
 				this.updateSkipID(c)
 			})
 		}
@@ -177,8 +177,8 @@ class GameInterface extends Component {
 				}
 			}
 		}
-		if (currentnode.children) {
-			currentnode.children.forEach(c => {
+		if (currentnode.children || currentnode._children) {
+			(currentnode.children || currentnode._children).forEach(c => {
 				this.updateSkipIDCondition(c)
 			})
 		}
@@ -188,8 +188,8 @@ class GameInterface extends Component {
 		currentnode.attributes.id = currentnode.id;
 		if(currentnode.hasOwnProperty("parent"))
 			currentnode.attributes.prev_page = currentnode.parent.id;
-		if (currentnode.children) {
-			currentnode.children.forEach(c => {
+		if (currentnode.children || currentnode._children) {
+			(currentnode.children || currentnode._children).forEach(c => {
 				this.updateID(c)
 			})
 		}
@@ -303,11 +303,10 @@ class GameInterface extends Component {
 
 	    while(stack.length !== 0) {
 	        var node = stack.pop();
-	        var nodeAdjust = node.name.replace(/'/g, "''") // prevents errors from appearing is a user uses apostrophe in the content
 	        var entry = {
 				game_id: this.state.id,
 				title: "",
-				content: nodeAdjust,
+				content: node.name,
 				decision: "",
 				page_num: node.id,
 				prev_page: 0,
@@ -323,7 +322,7 @@ class GameInterface extends Component {
 				entry.decision = node.attributes.decision;
 			if (node.parent !== undefined) { // Not the root node
 				entry.prev_page = node.parent.id;
-				if (node.parent.children.length > 1)
+				if ((node.parent.children || node.parent._children).length > 1)
 					entry.decision = "Y";
 				else	entry.decision = "N";
 			}
@@ -337,13 +336,8 @@ class GameInterface extends Component {
 	        if (node.attributes.nodeSound !== undefined || node.attributes.nodeSound !== "")
 				entry.nodeSound = node.attributes.nodeSound;
 	        array.push(entry);
-	        if(node.children === undefined || node.children.length === 0)
-	            continue;
-	        else {
-	            for(var i = node.children.length - 1; i >= 0; i--) {
-	                stack.push(node.children[i]);
-	            }
-	        }
+	        const children = node.children || node._children || [];
+	        for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]);
 	    }
 	    return array;
 	}
@@ -369,8 +363,8 @@ class GameInterface extends Component {
 				// console.log(res.data);
 				alert("Success");
 			})
-			.catch((e) => {
-				// console.log("Failed")
+			.catch(() => {
+				alert("Could not save the game.");
 			});
 	}
 
@@ -1183,10 +1177,10 @@ class GameInterface extends Component {
 							<span className="close">&times;</span><br />
 							<div id="contentPlaceholder">
 								<label className="inp">
-									<input id="nodeTitle" type="text" placeholder="&nbsp;" style={{"color": "#000"}} />
+									<input id="nodeTitle" type="text" placeholder="&nbsp;" style={{color: 'var(--text)'}} />
 									<span class="label">Title</span>
 									<span class="focus-bg"></span>
-									<span id="nodeTitleAlert" style={{color:"#F00"}}></span>
+									<span id="nodeTitleAlert" style={{color: 'var(--error-text)'}}></span>
 								</label>
 								<p>Node Content:<br />
 									<textarea
@@ -1206,9 +1200,9 @@ class GameInterface extends Component {
 								</p>
 								Add sound: <input className="input-styled" size="30" id="nodeSound" type="text" placeholder="https://your-link-here.mp3" />
 								<div id="variableSuperClass"><hr />
-									<div className="variables">Add variables:<span id="varInherit" style={{"color": "#f00"}}></span><br />
+									<div className="variables">Add variables:<span id="varInherit" style={{color: 'var(--error-text)'}}></span><br />
 										<label className="inp">
-											<input id="varName" type="text" style={{"color": "#000"}} onInput={(event) => this.changeConditionVisibility(event, "temp")} placeholder="&nbsp;" />
+											<input id="varName" type="text" style={{color: 'var(--text)'}} onInput={(event) => this.changeConditionVisibility(event, "temp")} placeholder="&nbsp;" />
 											<span class="label">Variable(s)<span style={{"fontSize": "10px"}}>(Ex: a=1,b=2,c=3,x=input)</span></span>
 											<span class="focus-bg"></span>
 										</label>
@@ -1295,14 +1289,14 @@ class GameInterface extends Component {
 								<div>Embed link generated!</div>
 								<label className="inp">
 									Live view:
-									<input id="embedLinkText" className="input-styled" style={{"background": "#ddd", "height": "40px", "color": "#000"}} type="text" readonly="readonly" />
-									<button id="embedLinkTextCpy" className="btn btn-sm animated-button thar-one" style={{"color": "#000"}} onClick={(event) => this.clipboardCopy("embedLinkText")}>Copy to clipboard</button>
+									<input id="embedLinkText" className="input-styled" style={{background: 'var(--canvas)', height: '40px', color: 'var(--text)'}} type="text" readonly="readonly" />
+									<button id="embedLinkTextCpy" className="btn btn-sm animated-button thar-one" style={{color: 'var(--text)'}} onClick={(event) => this.clipboardCopy("embedLinkText")}>Copy to clipboard</button>
 								</label>
 								<div className="spaced"></div>
 								<label className="inp">
 									For website embedding:
-									<input id="embedLinkTextIframe" className="input-styled" style={{"background": "#ddd", "height": "40px", "color": "#000"}} type="text" readonly="readonly" />
-									<button id="embedLinkTextIframeCpy" className="btn btn-sm animated-button thar-one" style={{"color": "#000"}} onClick={(event) => this.clipboardCopy("embedLinkTextIframe")}>Copy to clipboard</button>
+									<input id="embedLinkTextIframe" className="input-styled" style={{background: 'var(--canvas)', height: '40px', color: 'var(--text)'}} type="text" readonly="readonly" />
+									<button id="embedLinkTextIframeCpy" className="btn btn-sm animated-button thar-one" style={{color: 'var(--text)'}} onClick={(event) => this.clipboardCopy("embedLinkTextIframe")}>Copy to clipboard</button>
 								</label>
 							</div>
 							<span id="copySuccess"></span>

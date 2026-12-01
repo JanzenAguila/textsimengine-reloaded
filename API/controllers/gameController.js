@@ -1,6 +1,7 @@
 var Game = require('../models/gameModel.js');
 var fs = require('fs');
 var archiver = require('archiver');
+const { randomUUID } = require('node:crypto');
 
 exports.authenticate = function(req, res) {
 	var username = req.body.username;
@@ -37,12 +38,7 @@ exports.login = function(req, res) {
 					token: err
 				});
 			else if(result.length) {
-				var tokenStr = result[0].alias + result[0].password;
-				// console.log(tokenStr);
-				res.send({
-					tokenStr: tokenStr,
-					token: String(result[0].password_crypt)
-				});
+				res.send({ token: randomUUID(), authenticated: true });
 			}
 		});
 	}
@@ -75,11 +71,9 @@ exports.loadGame = function(req, res) {
 
 exports.saveGame = function(req, res) {
 	var gameData = new Game(req.body);
-	Game.saveGame(gameData, function(err, data) {
-		if(err)
-			res.send(err);
-		else
-			res.sendStatus(200);
+	Game.saveGame(gameData, function(err) {
+		if (err) res.status(400).json({ error: 'Could not save the game.' });
+		else res.sendStatus(200);
 	});
 }
 

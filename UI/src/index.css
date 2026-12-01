@@ -1,14 +1,91 @@
 html {
 	scroll-behavior: smooth;
+	color-scheme: light;
+	--surface: #fff;
+	--canvas: #f3f7fb;
+	--text: #121c33;
+	--muted-text: #42536c;
+	--border: #c4d2e4;
+	--control-border: #7f97b5;
+	--accent: #235caa;
+	--accent-soft: #e1edff;
+	--notice: #fff8e9;
+	--notice-text: #633b20;
+	--notice-border: #eed9ac;
+	--error: #f9e9e2;
+	--error-text: #801f16;
+	--brand-gradient: linear-gradient(207deg, #2baa9f, #001d2d, #81b2ee);
+}
+
+html[data-theme="dark"] {
+	color-scheme: dark;
+	--surface: #17243a;
+	--canvas: #0e1829;
+	--text: #eaf2ff;
+	--muted-text: #b8c7df;
+	--border: #3b4f6c;
+	--control-border: #6982a4;
+	--accent: #9ccaff;
+	--accent-soft: #263d5c;
+	--notice: #352919;
+	--notice-text: #ffdda4;
+	--notice-border: #795b31;
+	--error: #38212a;
+	--error-text: #ffb8b5;
+	--brand-gradient: linear-gradient(207deg, #164744, #071326, #1e3b65);
 }
 
 body {
   margin: 0;
+  background: var(--surface);
+  color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
     "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+body a { color: var(--accent); }
+body a:hover { color: var(--accent); }
+
+.theme-select {
+	display: inline-flex;
+	align-items: center;
+	gap: .5rem;
+	margin: 0;
+	white-space: nowrap;
+	font: 600 .875rem/1.4 "Segoe UI", system-ui, sans-serif;
+}
+
+.theme-select select {
+	min-height: 2.25rem;
+	padding: .3rem .55rem;
+	border: 1px solid var(--control-border);
+	border-radius: .35rem;
+	background: var(--surface);
+	color: var(--text);
+	font: inherit;
+}
+
+.theme-select select:focus-visible { outline: 2px solid #4c98eb; outline-offset: 2px; }
+
+.embed-page {
+	display: grid;
+	grid-template-rows: minmax(0, 1fr) auto;
+	height: 100vh;
+	height: 100dvh;
+}
+.embed-page iframe { width: 100%; height: 100%; border: 0; background: #fff; color-scheme: light; }
+.embed-page footer {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: .45rem 1rem;
+	padding: .4rem 1rem;
+	border-top: 1px solid var(--border);
+	background: var(--canvas);
 }
 
 code {

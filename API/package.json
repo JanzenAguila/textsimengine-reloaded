@@ -4,8 +4,9 @@
   "description": "Server interface for Janzen Aguila's SP, TextSimEngine",
   "main": "server.js",
   "scripts": {
-    "start": "node --env-file=.env --env-file-if-exists=.env.local server.js",
-    "test": "node --test"
+    "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local server.js",
+    "test": "node --test",
+    "migrate:stories": "node --env-file-if-exists=.env --env-file-if-exists=.env.local migrate-stories.js"
   },
   "keywords": [
     "Game",

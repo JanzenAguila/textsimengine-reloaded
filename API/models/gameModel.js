@@ -1,6 +1,7 @@
 var sql = require('./dbconf.js');
 var fs = require('fs');
 var bcrypt = require('bcrypt');
+const { transaction, query } = require('./transaction');
 
 var Game = function(game) {
 	this.id = game.id;
@@ -13,6 +14,7 @@ var Game = function(game) {
 Game.checkAlias = function checkAlias(alias, res) {
 	// console.log(alias);
 	sql.query('SELECT alias FROM games WHERE alias = ?', [alias], function(err, result) {
+		if (err) return res(err);
 		if(result.length > 0) {
 			res(null, "Reject");
 		}
@@ -25,6 +27,7 @@ Game.checkAlias = function checkAlias(alias, res) {
 Game.login = function login(alias, password, res) {
 	const invalidCredentials = 'Incorrect Game name and/or Password!';
 	sql.query('SELECT id, name, alias, password_crypt FROM games WHERE alias = ?', [alias], function(err, result) {
+		if (err) return res(err);
 		if (result.length === 0) return res(invalidCredentials);
 
 		bcrypt.compare(password, String(result[0].password_crypt), function(err, matches) {
@@ -35,186 +38,48 @@ Game.login = function login(alias, password, res) {
 	});
 }
 
-Game.createGame = function createGame(game, res) {
-	var name = game.name;
-	var alias = game.alias;
-	var password = game.password;
-	var encryptedPW = bcrypt.hash(password, 10, function(err, hash) {
-		sql.query('SELECT alias FROM games WHERE alias = ?', [alias], function(err, result) {
-			if (result.length > 0) {
-				res('Alias has been used.');
-			} else {
-				sql.query("INSERT into games (`name`, `alias`, `password`, `password_crypt`) values (?,?,?,?)", [name, alias, password, hash], function(err, result) {
-					if(err)
-						res(err, null);
-					else {
-						sql.query("SELECT id FROM games WHERE alias = ?", [alias], function(err, result1) {
-							if(err)
-								res(err, null);
-							else{
-								sql.query("INSERT INTO game_pages (`game_id`, `page_num`, `prev_page`, `decision`, `title`, `content`, `depth`, `skipto`) values (?, '1', '0', 'N', 'First item', 'Edit this content', '0', '-1')", [result1[0].id], function(err, result2) {
-									if(err)
-										res(err, null);
-									else
-										res(null, result2);
-								})
-							}
-						});
-					}
-				});
-			}
-		});
-	})
-}
 
-Game.loadGame = function loadGame(alias, res) {
-	sql.query('SELECT id, alias, name FROM games WHERE alias = ?', [alias], function(err, result) {
-		if (result.length > 0) {
-			var game = result[0];
-			var id = game.id;
-			var data = {}
-			sql.query('SELECT page_num, prev_page, decision, content, depth, skipto, title, nodeSound FROM game_pages WHERE game_id = ?', [id], function(err, result2) {
-				if(err)
-					res(err, null);
-				else {
-					data = [result2, game];
-				}
-			});
-			sql.query('SELECT game_id, page_num_id, variable_content FROM variables WHERE game_id = ?', [id], function(err, result3) {
-				if(err)
-					res(err, null);
-				else {
-					data.push(result3);
-				}
-			});
-			sql.query('SELECT game_id, page_num_id, condition_content FROM conditions WHERE game_id = ?', [id], function(err, result4) {
-				if(err)
-					res(err, null);
-				else {
-					data.push(result4);
-					// console.log(data);
-					res(null, data);
-				}
-			});
-		} else {
-			res(err, null);
-		}
-	});
-}
+Game.createGame = function createGame({ name, alias, password }, done) {
+    bcrypt.hash(password, 10).then(hash => transaction(sql, async connection => {
+        const { insertId } = await query(connection,
+            'INSERT INTO games (name, alias, password_crypt) VALUES (?, ?, ?)', [name, alias, hash]);
+        return query(connection,
+            "INSERT INTO game_pages (game_id, page_num, prev_page, decision, title, content, depth, skipto) VALUES (?, 1, 0, 'N', 'First item', 'Edit this content', 0, -1)",
+            [insertId]);
+    })).then(result => done(null, result), error => done(error.code === 'ER_DUP_ENTRY' ? 'Alias has been used.' : error));
+};
 
-Game.saveGame = function saveGame(data, result) {
-	// console.log(data);
-	var query = ""
-	var ext = "";
-	query = "DELETE FROM game_pages WHERE game_id = " + data.pages[0].game_id;
-	sql.query(query, function(err, res) {
-		if(err){
-			result(err, null);
-		}
-		// else {
-		// 	// console.log("SUCCESSFULLY WIPED OLD PAGE DATA");
-		// }
-	})
-	query = "DELETE FROM variables WHERE game_id = " + data.pages[0].game_id;
-	sql.query(query, function(err, res) {
-		if(err){
-			result(err, null);
-		}
-		// else {
-		// 	// console.log("SUCCESSFULLY WIPED OLD VARIABLE DATA");
-		// }
-	})
-	query = "DELETE FROM conditions WHERE game_id = " + data.pages[0].game_id;
-	sql.query(query, function(err, res) {
-		if(err){
-			result(err, null);
-		}
-		// else {
-		// 	// console.log("SUCCESSFULLY WIPED OLD CONDITION DATA");
-		// }
-	})
-	query = "UPDATE games SET name = '" + data.name + "' where id = " + data.id;
-	sql.query(query, function(err, res) {
-		if(err){
-			result(err, null);
-		}
-		// else {
-		// 	// console.log("UPDATED NAME");
-		// }
-	})
+Game.loadGame = function loadGame(alias, done) {
+    transaction(sql, async connection => {
+        const [game] = await query(connection, 'SELECT id, alias, name FROM games WHERE alias = ? FOR UPDATE', [alias]);
+        if (!game) return null;
+        const pages = await query(connection, 'SELECT page_num, prev_page, decision, content, depth, skipto, title, nodeSound FROM game_pages WHERE game_id = ? ORDER BY page_num', [game.id]);
+        const variables = await query(connection, 'SELECT game_id, page_num_id, variable_content FROM variables WHERE game_id = ? ORDER BY pk', [game.id]);
+        const conditions = await query(connection, 'SELECT game_id, page_num_id, condition_content FROM conditions WHERE game_id = ? ORDER BY pk', [game.id]);
+        return [pages, game, variables, conditions];
+    }).then(result => done(null, result), done);
+};
 
-	for(var i in data.pages) {
-		if (data.pages[i].decision == "" && data.pages[i].skipto == "")
-			ext += "('" + data.id + "', '" + data.pages[i].title + "', '"  + data.pages[i].content + "', '" + 'NULL' + "', '" + data.pages[i].page_num + "', '" + data.pages[i].prev_page + "', '" + data.pages[i].depth + "', '" + -1 + "', '" + data.pages[i].nodeSound + "'),";
-		else if(data.pages[i].decision == "" && data.pages[i].skipto != "")
-			ext += "('" + data.id + "', '" + data.pages[i].title + "', '"  + data.pages[i].content + "', '" + 'NULL' + "', '" + data.pages[i].page_num + "', '" + data.pages[i].prev_page + "', '" + data.pages[i].depth + "', '" + data.pages[i].skipto + "', '" + data.pages[i].nodeSound + "'),";
-		else if(data.pages[i].decision != "" && data.pages[i].skipto == "")
-			ext += "('" + data.id + "', '" + data.pages[i].title + "', '"  + data.pages[i].content + "', '" + data.pages[i].decision + "', '" + data.pages[i].page_num + "', '" + data.pages[i].prev_page + "', '" + data.pages[i].depth + "', '" + -1 + "', '" + data.pages[i].nodeSound + "'),";
-		else
-			ext += "('" + data.id + "', '" + data.pages[i].title + "', '"  + data.pages[i].content + "', '" + data.pages[i].decision + "', '" + data.pages[i].page_num + "', '" + data.pages[i].prev_page + "', '" + data.pages[i].depth + "', '" + data.pages[i].skipto + "', '" + data.pages[i].nodeSound + "'),";
-	}
-	ext = ext.slice(0, -1) // removes last character, which is comma
-	query = "INSERT INTO game_pages (game_id, title, content, decision, page_num, prev_page, depth, skipto, nodeSound) VALUES " + ext;
-	sql.query(query, function(err, res) {
-		if(err){
-			result(err, null);
-		}
-		// else {
-		// 	// console.log("SUCCESSFULLY SAVED GAME PAGES");
-		// }
-	});
-
-	// VARIALBES
-	ext = "";
-	let varCheck = 0;
-	for(var i in data.pages) {
-		if(data.pages[i].variables.length > 0){
-			varCheck = 1;
-			for(let j in data.pages[i].variables)
-				ext += "('" + data.id + "', '" + data.pages[i].page_num + "', '" + data.pages[i].variables[j] + "'),";
-		}
-	}
-	if(varCheck == 1) {
-		ext = ext.slice(0, -1) // removes last character, which is comma
-		query = "INSERT INTO variables (game_id, page_num_id, variable_content) VALUES " + ext;
-		sql.query(query, function(err, res) {
-			if(err){
-				result(err, null)
-			}
-			// else {
-			// 	// console.log("SUCCESSFULLY SAVED VARIABLES");
-			// }
-		})
-	}
-
-	// CONDITIONS
-	ext = "";
-	varCheck = 0;
-	for(var i in data.pages) {
-		if(data.pages[i].variableConditions.length > 0) {
-			varCheck = 1;
-			for(let j in data.pages[i].variableConditions) {
-				ext += "('" + data.id + "', '" + data.pages[i].page_num + "', '" + data.pages[i].variableConditions[j] + "'),";
-			}
-		}
-	}
-	if(varCheck == 1) {
-		ext = ext.slice(0, -1) // removes last character, which is comma
-		query = "INSERT INTO conditions (game_id, page_num_id, condition_content) VALUES " + ext;
-		sql.query(query, function(err, res) {
-			if(err){
-				result(err, null)
-			}
-			else {
-				// console.log("SUCCESSFULLY SAVED CONDITIONS");
-				result(null, res);
-			}
-		})
-	}
-	else {
-		result(null, "OK");
-	}
-}
+Game.saveGame = function saveGame({ id, alias, name, pages }, done) {
+    transaction(sql, async connection => {
+        if (!Array.isArray(pages) || !pages.length || !Number.isInteger(id) || pages.some(page => page.game_id !== id)) {
+            throw new Error('Invalid game pages');
+        }
+        const [game] = await query(connection, 'SELECT id FROM games WHERE id = ? AND alias = ? FOR UPDATE', [id, alias]);
+        if (!game) throw new Error('Game not found');
+        const pageRows = pages.map(page => [id, page.title, page.content, page.decision || null,
+            page.page_num, page.prev_page, page.depth, page.skipto || -1, page.nodeSound || '']);
+        const variableRows = pages.flatMap(page => page.variables.map(value => [id, page.page_num, value]));
+        const conditionRows = pages.flatMap(page => page.variableConditions.map(value => [id, page.page_num, value.join(',')]));
+        await query(connection, 'DELETE FROM variables WHERE game_id = ?', [id]);
+        await query(connection, 'DELETE FROM conditions WHERE game_id = ?', [id]);
+        await query(connection, 'DELETE FROM game_pages WHERE game_id = ?', [id]);
+        await query(connection, 'INSERT INTO game_pages (game_id, title, content, decision, page_num, prev_page, depth, skipto, nodeSound) VALUES ?', [pageRows]);
+        if (variableRows.length) await query(connection, 'INSERT INTO variables (game_id, page_num_id, variable_content) VALUES ?', [variableRows]);
+        if (conditionRows.length) await query(connection, 'INSERT INTO conditions (game_id, page_num_id, condition_content) VALUES ?', [conditionRows]);
+        await query(connection, 'UPDATE games SET name = ? WHERE id = ?', [name, id]);
+    }).then(result => done(null, result), done);
+};
 
 Game.exportGame = function exportGame(data, result) {
 	var dir = './exportedGames/' + data.alias;
