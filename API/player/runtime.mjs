@@ -1,6 +1,9 @@
 export function mountPlayer(root, story, { start, debug = false, onScene }) {
     const document = root.ownerDocument;
-    const scenes = new Map(story.scenes.map(scene => [scene.id, scene]));
+    const scenes = new Map(story.scenes.map((scene, index) => {
+        const number = Number.isSafeInteger(scene.legacyPage) && scene.legacyPage > 0 ? scene.legacyPage : index + 1;
+        return [scene.id, { scene, number }];
+    }));
     const values = new Map();
     const trace = [];
     const tags = new Set(['B', 'BLOCKQUOTE', 'BR', 'CODE', 'DIV', 'EM', 'H1', 'H2', 'H3', 'HR',
@@ -66,14 +69,14 @@ export function mountPlayer(root, story, { start, debug = false, onScene }) {
     }
 
     function visit(id) {
-        const scene = scenes.get(id);
+        const { scene, number } = scenes.get(id);
         const stateOpen = debug && root.querySelector('details')?.open;
         scene.effects.forEach(apply);
         trace.push(scene.title || scene.id);
         root.replaceChildren();
-        const header = element(root, 'header');
-        element(header, 'p', story.name);
-        const reset = element(header, 'button', 'Restart');
+        const toolbar = element(root, 'div');
+        toolbar.className = 'player-tools';
+        const reset = element(toolbar, 'button', 'Restart');
         reset.onclick = restart;
         let stateContent;
         if (debug) {
@@ -90,9 +93,13 @@ export function mountPlayer(root, story, { start, debug = false, onScene }) {
             arrow.setAttribute('aria-hidden', 'true');
             stateContent = element(inspector, 'div');
         }
-        const heading = element(root, 'h1', scene.title || 'Untitled scene');
-        heading.tabIndex = -1;
-        const prose = element(root, 'div');
+        const page = element(root, 'article');
+        page.className = 'story-page';
+        page.setAttribute('aria-label', 'Page ' + number);
+        page.tabIndex = -1;
+        const content = element(page, 'div');
+        content.className = 'story-content';
+        const prose = element(content, 'div');
         prose.className = 'prose';
         const bindings = [];
         const inputs = new Map();
@@ -116,7 +123,7 @@ export function mountPlayer(root, story, { start, debug = false, onScene }) {
             }
         });
         if (scene.audio) {
-            const audio = element(root, 'audio');
+            const audio = element(content, 'audio');
             audio.controls = true;
             audio.preload = 'none';
             audio.src = scene.audio;
@@ -129,8 +136,10 @@ export function mountPlayer(root, story, { start, debug = false, onScene }) {
                 }
             });
         }
-        const actions = element(root, 'div');
+        const actions = element(content, 'div');
         actions.className = 'choices';
+        const pageNumber = element(page, 'footer', String(number));
+        pageNumber.className = 'page-number';
 
         function refresh() {
             for (const [span, name, fallback] of bindings) span.textContent = values.get(name) ?? fallback;
@@ -171,7 +180,7 @@ export function mountPlayer(root, story, { start, debug = false, onScene }) {
         }
 
         refresh();
-        heading.focus({ preventScroll: true });
+        page.focus({ preventScroll: true });
         onScene?.();
     }
 
@@ -185,16 +194,16 @@ export function mountPlayer(root, story, { start, debug = false, onScene }) {
 }
 
 export const playerStyles =
-        '*{box-sizing:border-box}.textsim-player{margin:0;padding:clamp(2rem,12vh,9rem) 1rem 3rem;background:#fff;color:#141414;text-align:center;overflow-wrap:anywhere;font:clamp(16px,1.9vw,22px)/1.6 system-ui,sans-serif}:host .textsim-player{padding:1rem}' +
-        'main{max-width:44rem;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid #ddd;padding-bottom:.7rem;text-align:left}' +
-        'header p{margin:0;color:#060b26;font-size:.85em;font-weight:700}h1{font-size:clamp(1.5rem,4vw,2.3rem);margin:1.15em 0 .5em}button,input{font:inherit}' +
+        '*{box-sizing:border-box}.textsim-player{margin:0;padding:1rem;background:#fff;color:#141414;text-align:center;overflow-wrap:anywhere;font:clamp(16px,2vw,22px)/1.5 "Times New Roman",serif}' +
+        'main{position:relative;max-width:44rem;margin:auto}.player-tools{display:flex;align-items:center;min-height:2rem}.story-page{display:grid;grid-template-rows:1fr auto;gap:2rem;min-height:clamp(18rem,65vh,38rem);padding:2rem 0 1rem}.story-content{align-self:center}.page-number{color:#555;font-size:.9rem;font-variant-numeric:tabular-nums}' +
+        'button,input{font:inherit}' +
         'button{cursor:pointer;position:relative;isolation:isolate;border:2px solid #141414;overflow:hidden;background:#fff;color:#141414;padding:.3rem .85rem;transition:color .25s ease}' +
         'button::before{content:"";position:absolute;inset:0;background:#444;transform:translateY(100%);transition:transform .25s ease;z-index:-1}' +
         'button:hover,button:focus-visible{color:#fff}button:hover::before,button:focus-visible::before{transform:translateY(0)}:focus-visible{outline:3px solid #235caa;outline-offset:3px}' +
-        'header button{font-size:.75em}.prose{white-space:pre-wrap;overflow-wrap:anywhere}.prose,.choices{animation:arrival .45s ease-out}' +
+        '.player-tools button{font:14px system-ui,sans-serif;padding:.25rem .45rem;border-width:1px}.prose{white-space:pre-wrap;overflow-wrap:anywhere}.prose,.choices{animation:arrival .45s ease-out}' +
         '@keyframes arrival{from{opacity:0}to{opacity:1}}.choices{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:.65rem;margin-top:1.25rem}.choices button{max-width:100%;white-space:pre-wrap}' +
         'audio{display:block;width:min(100%,26rem);margin:1rem auto}input{max-width:100%;border:0;border-bottom:1px solid #777}' +
-        '.playtest-state{margin-top:.5rem;font-size:.8em;text-align:left}.playtest-state summary{display:grid;place-items:center;position:relative;margin-left:auto;width:2rem;height:2rem;border:1px solid #7f97b5;list-style:none;cursor:pointer}.playtest-state summary::-webkit-details-marker{display:none}' +
+        '.playtest-state{font:14px/1.5 system-ui,sans-serif;text-align:left}.playtest-state summary{display:grid;place-items:center;position:absolute;top:0;right:0;width:2rem;height:2rem;border:1px solid #7f97b5;list-style:none;cursor:pointer}.playtest-state summary::-webkit-details-marker{display:none}' +
         '.playtest-state-hint{visibility:hidden;position:absolute;right:calc(100% + .5rem);white-space:nowrap;padding:.15rem .4rem;background:#060b26;color:#fff}.playtest-state summary:hover .playtest-state-hint,.playtest-state summary:focus-visible .playtest-state-hint{visibility:visible}' +
         '.playtest-state-arrow{font-size:1.5rem;line-height:1}.playtest-state[open] .playtest-state-arrow{transform:rotate(90deg)}.playtest-state>div{margin-top:.6rem;padding:.65rem .85rem;background:#f3f7fd}.playtest-state h2{font-size:1em;margin:0}.playtest-state dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.15rem .6rem}.playtest-state dt{font-weight:600}.playtest-state dd{margin:0;white-space:pre-wrap}' +
         '@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}';

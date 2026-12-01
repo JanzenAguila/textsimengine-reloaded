@@ -19,6 +19,7 @@ The API listens on loopback port 3001 by default. Set `VITE_API_URL` in `UI/.env
 - In **New project**, select **Start with the key-and-door example** to play the sample story. Create a blank project to write your own.
 - Add scenes, link them in **Outgoing links**, and use **State changes on entry** and **Show when all match** to gate a choice. Choose **Play from start** to play the current draft inside the editor or in a new tab. The in-editor playtest can also open a new tab from its starting scene.
 - Use **Play this scene** to start mid-story with empty state and apply that scene's effects. Open the arrow on the right of the in-editor player to inspect variables, the path, and hidden links.
+- The in-editor player, new-tab player, and downloaded HTML share a reading layout. The page number appears below the choices.
 - Save the project, then choose **Download HTML**. Open the file in a browser or upload it to a static host. Linked audio uses its original URL and needs connectivity.
 - Choose **Back up project** to download the editable draft, including unsaved changes. Use **Import backup** in the project library to restore it under a new alias.
 
