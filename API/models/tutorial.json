@@ -1,0 +1,1147 @@
+{
+  "version": 1,
+  "name": "TextSimEngine tutorial",
+  "start": "legacy-page-1",
+  "scenes": [
+    {
+      "id": "legacy-page-1",
+      "title": "One",
+      "text": "Hello! Welcome to TextSimEngine, a game that allows you to create text-based games that are playable on your browser, which you can embed to your own site!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-44",
+          "target": "legacy-page-44",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 1
+    },
+    {
+      "id": "legacy-page-2",
+      "title": "Twenty three",
+      "text": "Add 5!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-2",
+          "target": "legacy-page-30",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 2
+    },
+    {
+      "id": "legacy-page-3",
+      "title": "Twenty four",
+      "text": "Subtract 5!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-3",
+          "target": "legacy-page-37",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 3
+    },
+    {
+      "id": "legacy-page-4",
+      "title": "Twenty five",
+      "text": "Multiply by 2!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-4",
+          "target": "legacy-page-15",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 4
+    },
+    {
+      "id": "legacy-page-5",
+      "title": "Twenty six",
+      "text": "Divide by 2!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-5",
+          "target": "legacy-page-8",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 5
+    },
+    {
+      "id": "legacy-page-6",
+      "title": "Thirty six",
+      "text": "I'm tired of this. Let's move on",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-6",
+          "target": "legacy-page-27",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 6
+    },
+    {
+      "id": "legacy-page-7",
+      "title": "Fourteen",
+      "text": "Jsan, you chose to DIVIDE\nand a's value now is a = {a}",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [
+        {
+          "variable": "a",
+          "operation": "/",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "branch-legacy-page-2",
+          "target": "legacy-page-2",
+          "kind": "choice",
+          "label": "Add 5!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-3",
+          "target": "legacy-page-3",
+          "kind": "choice",
+          "label": "Subtract 5!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-4",
+          "target": "legacy-page-4",
+          "kind": "choice",
+          "label": "Multiply by 2!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-5",
+          "target": "legacy-page-5",
+          "kind": "choice",
+          "label": "Divide by 2!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-6",
+          "target": "legacy-page-6",
+          "kind": "choice",
+          "label": "I'm tired of this. Let's move on",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        }
+      ],
+      "legacyPage": 7
+    },
+    {
+      "id": "legacy-page-8",
+      "title": "Eleven",
+      "text": "Divide by 2",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-7",
+          "target": "legacy-page-7",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 8
+    },
+    {
+      "id": "legacy-page-9",
+      "title": "Nineteen",
+      "text": "Add 5!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-9",
+          "target": "legacy-page-30",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 9
+    },
+    {
+      "id": "legacy-page-10",
+      "title": "Twenty",
+      "text": "Subtract 5!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-10",
+          "target": "legacy-page-37",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 10
+    },
+    {
+      "id": "legacy-page-11",
+      "title": "Twenty one",
+      "text": "Multiply by 2!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-11",
+          "target": "legacy-page-15",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 11
+    },
+    {
+      "id": "legacy-page-12",
+      "title": "Twenty two",
+      "text": "Divide by 2!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-12",
+          "target": "legacy-page-8",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 12
+    },
+    {
+      "id": "legacy-page-13",
+      "title": "Thirty five",
+      "text": "I'm tired of this. Let's move on",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-13",
+          "target": "legacy-page-27",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 13
+    },
+    {
+      "id": "legacy-page-14",
+      "title": "Thirteen",
+      "text": "{name}, you chose to MULTIPLY\nand a's value now is a = {a}",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [
+        {
+          "variable": "a",
+          "operation": "*",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "branch-legacy-page-9",
+          "target": "legacy-page-9",
+          "kind": "choice",
+          "label": "Add 5!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-10",
+          "target": "legacy-page-10",
+          "kind": "choice",
+          "label": "Subtract 5!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-11",
+          "target": "legacy-page-11",
+          "kind": "choice",
+          "label": "Multiply by 2!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-12",
+          "target": "legacy-page-12",
+          "kind": "choice",
+          "label": "Divide by 2!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-13",
+          "target": "legacy-page-13",
+          "kind": "choice",
+          "label": "I'm tired of this. Let's move on",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        }
+      ],
+      "legacyPage": 14
+    },
+    {
+      "id": "legacy-page-15",
+      "title": "Ten",
+      "text": "Multiply by 2",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-14",
+          "target": "legacy-page-14",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 15
+    },
+    {
+      "id": "legacy-page-16",
+      "title": "Twenty nine",
+      "text": "Add 5!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-16",
+          "target": "legacy-page-30",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 16
+    },
+    {
+      "id": "legacy-page-17",
+      "title": "Thirty",
+      "text": "Subtract 5!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-17",
+          "target": "legacy-page-37",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 17
+    },
+    {
+      "id": "legacy-page-18",
+      "title": "Thirty one",
+      "text": "Multiply by 2!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-18",
+          "target": "legacy-page-15",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 18
+    },
+    {
+      "id": "legacy-page-19",
+      "title": "Thirty two",
+      "text": "Divide by 2!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-19",
+          "target": "legacy-page-8",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 19
+    },
+    {
+      "id": "legacy-page-20",
+      "title": "Forty four",
+      "text": "Alright. Let's proceed",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [],
+      "legacyPage": 20
+    },
+    {
+      "id": "legacy-page-21",
+      "title": "Forty three",
+      "text": "Great! I want to start over this whole tutorial",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-21",
+          "target": "legacy-page-1",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 21
+    },
+    {
+      "id": "legacy-page-22",
+      "title": "Forty two",
+      "text": "What is \"skip to\" you say?\n\nYou can use it to jump to different pages. You can set it by selecting any page from the \"skip to\" option in the game creation interface.",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-20",
+          "target": "legacy-page-20",
+          "kind": "choice",
+          "label": "Alright. Let's proceed",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-21",
+          "target": "legacy-page-21",
+          "kind": "choice",
+          "label": "Great! I want to start over this whole tutorial",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        }
+      ],
+      "legacyPage": 22
+    },
+    {
+      "id": "legacy-page-23",
+      "title": "Forty one",
+      "text": "Very good! By the way, if you clicked \"I don't quite understand\", you'll be repeating the same item for as long as you don't choose the \"I understand\" option. That is possible as I have set a \"skip to\" option on that node.",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-22",
+          "target": "legacy-page-22",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 23
+    },
+    {
+      "id": "legacy-page-24",
+      "title": "Forty",
+      "text": "I understand. Please continue",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-23",
+          "target": "legacy-page-23",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 24
+    },
+    {
+      "id": "legacy-page-25",
+      "title": "Thirty nine",
+      "text": "I don't quite understand.",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-25",
+          "target": "legacy-page-33",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 25
+    },
+    {
+      "id": "legacy-page-26",
+      "title": "Thirty eight",
+      "text": "If you have noticed, you chose from addition, subtraction, multiplication, or division of the given number. You made a decision based on the choices given, and you can make those decisions in the app by right clicking on a node and adding multiple nodes to it.",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-24",
+          "target": "legacy-page-24",
+          "kind": "choice",
+          "label": "I understand. Please continue",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-25",
+          "target": "legacy-page-25",
+          "kind": "choice",
+          "label": "I don't quite understand.",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        }
+      ],
+      "legacyPage": 26
+    },
+    {
+      "id": "legacy-page-27",
+      "title": "Thirty seven",
+      "text": "Alright, you may have gotten tired of that thing so let's move on to creating choices and skipping to different pages {name}!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-26",
+          "target": "legacy-page-26",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 27
+    },
+    {
+      "id": "legacy-page-28",
+      "title": "Thirty three",
+      "text": "I'm tired of this. Let's move on",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-27",
+          "target": "legacy-page-27",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 28
+    },
+    {
+      "id": "legacy-page-29",
+      "title": "Twenty eight",
+      "text": "{name}, you chose to ADD\nand a's value now is a = {a}",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [
+        {
+          "variable": "a",
+          "operation": "+",
+          "value": 5
+        }
+      ],
+      "choices": [
+        {
+          "id": "branch-legacy-page-16",
+          "target": "legacy-page-16",
+          "kind": "choice",
+          "label": "Add 5!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-17",
+          "target": "legacy-page-17",
+          "kind": "choice",
+          "label": "Subtract 5!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-18",
+          "target": "legacy-page-18",
+          "kind": "choice",
+          "label": "Multiply by 2!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-19",
+          "target": "legacy-page-19",
+          "kind": "choice",
+          "label": "Divide by 2!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-28",
+          "target": "legacy-page-28",
+          "kind": "choice",
+          "label": "I'm tired of this. Let's move on",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        }
+      ],
+      "legacyPage": 29
+    },
+    {
+      "id": "legacy-page-30",
+      "title": "Twenty seven",
+      "text": "Add 5",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-29",
+          "target": "legacy-page-29",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 30
+    },
+    {
+      "id": "legacy-page-31",
+      "title": "Fifteen",
+      "text": "Add 5!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-30",
+          "target": "legacy-page-30",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 31
+    },
+    {
+      "id": "legacy-page-32",
+      "title": "Sixteen",
+      "text": "Subtract 5!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-32",
+          "target": "legacy-page-37",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 32
+    },
+    {
+      "id": "legacy-page-33",
+      "title": "Seventeen",
+      "text": "Multiply by 2!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-33",
+          "target": "legacy-page-15",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 33
+    },
+    {
+      "id": "legacy-page-34",
+      "title": "Eighteen",
+      "text": "Divide by 2!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-34",
+          "target": "legacy-page-8",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 34
+    },
+    {
+      "id": "legacy-page-35",
+      "title": "Thirty four",
+      "text": "I'm tired of this. Let's move on",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "skip-legacy-page-35",
+          "target": "legacy-page-27",
+          "kind": "skip",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 35
+    },
+    {
+      "id": "legacy-page-36",
+      "title": "Twelve",
+      "text": "{name}, you chose to SUBTRACT\nand a's value now is a = {a}",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [
+        {
+          "variable": "a",
+          "operation": "-",
+          "value": 5
+        }
+      ],
+      "choices": [
+        {
+          "id": "branch-legacy-page-31",
+          "target": "legacy-page-31",
+          "kind": "choice",
+          "label": "Add 5!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-32",
+          "target": "legacy-page-32",
+          "kind": "choice",
+          "label": "Subtract 5!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-33",
+          "target": "legacy-page-33",
+          "kind": "choice",
+          "label": "Multiply by 2!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-34",
+          "target": "legacy-page-34",
+          "kind": "choice",
+          "label": "Divide by 2!",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-35",
+          "target": "legacy-page-35",
+          "kind": "choice",
+          "label": "I'm tired of this. Let's move on",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        }
+      ],
+      "legacyPage": 36
+    },
+    {
+      "id": "legacy-page-37",
+      "title": "Nine",
+      "text": "Subtract 5",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-36",
+          "target": "legacy-page-36",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 37
+    },
+    {
+      "id": "legacy-page-38",
+      "title": "Eight",
+      "text": "You can also subtract, multiply or divide.\nCheck this out!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-8",
+          "target": "legacy-page-8",
+          "kind": "choice",
+          "label": "Divide by 2",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-15",
+          "target": "legacy-page-15",
+          "kind": "choice",
+          "label": "Multiply by 2",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        },
+        {
+          "id": "branch-legacy-page-37",
+          "target": "legacy-page-37",
+          "kind": "choice",
+          "label": "Subtract 5",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": true
+        }
+      ],
+      "legacyPage": 38
+    },
+    {
+      "id": "legacy-page-39",
+      "title": "Seven",
+      "text": "We have added 5 on this page, turning \"a\" to \"a+5\", so I guess a's value should be updated now. Let's check!\na = {a}",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [
+        {
+          "variable": "a",
+          "operation": "+",
+          "value": 5
+        }
+      ],
+      "choices": [
+        {
+          "id": "branch-legacy-page-38",
+          "target": "legacy-page-38",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 39
+    },
+    {
+      "id": "legacy-page-40",
+      "title": "Six",
+      "text": "Surprise! It did not change because you have to use arithmetic operators to manipulate the values.\nTry using a+5 in the variables section instead.\na = {a}",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-39",
+          "target": "legacy-page-39",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 40
+    },
+    {
+      "id": "legacy-page-41",
+      "title": "Five",
+      "text": "We have edited the value of a in this page. What do you think will a be if we made a equal to 15?\na = {a}",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [
+        {
+          "variable": "a",
+          "operation": "initialize",
+          "value": 15
+        }
+      ],
+      "choices": [
+        {
+          "id": "branch-legacy-page-40",
+          "target": "legacy-page-40",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 41
+    },
+    {
+      "id": "legacy-page-42",
+      "title": "Four",
+      "text": "{name}, I have initialized a variable named a before this page, which is equal to 10.\nI wonder how much it has changed. Let's call a by enclosing it in curly braces (\"{ }\")! I call on you a!\n\nShow your value to me!\na: {a}\n",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [],
+      "choices": [
+        {
+          "id": "branch-legacy-page-41",
+          "target": "legacy-page-41",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 42
+    },
+    {
+      "id": "legacy-page-43",
+      "title": "Three",
+      "text": "Sounds perfect! Nice to meet you, {name}!\nI shall now guide you on how to use the application. Come on!",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [
+        {
+          "variable": "a",
+          "operation": "initialize",
+          "value": 10
+        }
+      ],
+      "choices": [
+        {
+          "id": "branch-legacy-page-42",
+          "target": "legacy-page-42",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 43
+    },
+    {
+      "id": "legacy-page-44",
+      "title": "Two",
+      "text": "First of all, how would you like me to call you?\n\n{name=input}",
+      "format": "legacy-html",
+      "audio": "",
+      "effects": [
+        {
+          "variable": "name",
+          "operation": "input"
+        }
+      ],
+      "choices": [
+        {
+          "id": "branch-legacy-page-43",
+          "target": "legacy-page-43",
+          "kind": "choice",
+          "label": "Next",
+          "when": [],
+          "hiddenWhen": [],
+          "concealed": false,
+          "legacyLabel": false
+        }
+      ],
+      "legacyPage": 44
+    }
+  ]
+}

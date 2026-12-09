@@ -181,3 +181,11 @@
 }
 .studio-map-viewport { cursor: grab; }
 .studio-map-viewport[data-panning] { cursor: grabbing; user-select: none; }
+
+.studio-library > fieldset { margin: 1rem auto; max-width: 56rem; min-width: 0; }
+.studio-library section + section, .studio-library ul + section { margin-top: 1.5rem; }
+.studio-library form { display: grid; gap: .75rem; max-width: 32rem; margin: 1rem 0; }
+.studio-library form button { justify-self: start; }
+.studio-library input[type="checkbox"] { width: auto; justify-self: start; }
+.studio-library li { margin: .5rem 0; }
+.studio-library button + button { margin-inline-start: .25rem; }

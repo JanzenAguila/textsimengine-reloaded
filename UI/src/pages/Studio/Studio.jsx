@@ -83,7 +83,7 @@ function unreachableScenes(story) {
     return new Set(story.scenes.filter(scene => !seen.has(scene.id)).map(scene => scene.id));
 }
 
-export default function Studio({ initialProject, onSignOut }) {
+export default function Studio({ initialProject, onSignOut, onLibrary }) {
     const { preference } = useTheme();
     const [project, setProject] = useState(initialProject);
     const [story, setStory] = useState(initialProject.story);
@@ -114,6 +114,7 @@ export default function Studio({ initialProject, onSignOut }) {
     }, [dirty]);
 
     function revise(next) {
+        if (project.readOnly) return;
         setHistory({ past: [...history.past.slice(-99), story], future: [] });
         setStory(next);
         setPreview('');
@@ -196,7 +197,7 @@ export default function Studio({ initialProject, onSignOut }) {
     }
 
     const unreachable = unreachableScenes(story);
-    const canDownload = !dirty && !busy;
+    const canDownload = !dirty && !busy && !project.readOnly;
     useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, []);
 
     return <main className="studio">
@@ -205,6 +206,7 @@ export default function Studio({ initialProject, onSignOut }) {
             <div className="studio-row">
                 <a href="/about/engine#help" target="_blank" rel="noreferrer">Help</a>
                 <ThemeSelect />
+                <button disabled={busy} onClick={() => { if (!dirty || window.confirm('Discard unsaved edits and return to projects?')) onLibrary(); }}>Projects</button>
                 {onSignOut && <button type="button" disabled={busy} onClick={() => {
                     if (!dirty || window.confirm('Discard unsaved edits and sign out?')) task(onSignOut);
                 }}>Sign out</button>}
@@ -214,7 +216,7 @@ export default function Studio({ initialProject, onSignOut }) {
         <p role="status" className="studio-status">{busy ? 'Working…' : dirty ? 'Unsaved changes' : status}</p>
 
         <div className="studio-toolbar">
-            <label>Project name <input disabled={busy} value={story.name}
+            <label>Project name <input disabled={busy || project.readOnly} value={story.name}
                 onChange={event => revise({ ...story, name: event.target.value })} /></label>
             <div className="studio-row">
                 <button type="button" disabled={busy || !history.past.length} onClick={undo}>Undo</button>
@@ -232,7 +234,7 @@ export default function Studio({ initialProject, onSignOut }) {
         </div>
 
         <StoryMap key={project.alias} story={story} scene={scene} openScene={setSceneId}
-            addScene={() => addScene()} disabled={busy} />
+            addScene={() => addScene()} disabled={busy || project.readOnly} />
         <div className="studio-workspace">
             <aside className="studio-card studio-outline">
                 <h2>Scenes</h2>
@@ -257,7 +259,7 @@ export default function Studio({ initialProject, onSignOut }) {
                     <summary>Legacy migration notes ({story.legacy.warnings.length})</summary>
                     <ul>{story.legacy.warnings.map((warning, index) => <li key={index}>{warning.code}{warning.page ? ' · Page ' + warning.page : ''}{warning.rowId ? ' · Row ' + warning.rowId : ''}</li>)}</ul>
                 </details>}
-                <fieldset disabled={busy} className="studio-scene-fields" ref={sceneTitle}>
+                <fieldset disabled={busy || project.readOnly} className="studio-scene-fields" ref={sceneTitle}>
                     <SceneEditor story={story} scene={scene} update={changes => revise({ ...story,
                         scenes: story.scenes.map(item => item.id === scene.id ? { ...item, ...changes } : item) })}
                         makeStart={() => revise({ ...story, start: scene.id })}

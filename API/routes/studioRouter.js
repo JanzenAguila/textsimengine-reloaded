@@ -13,20 +13,26 @@ module.exports = function studioRouter(store) {
         next();
     });
 
-    const requireCurrentGame = (req, res, next) => {
-        if (req.query.game !== res.locals.studioAlias) {
-            return res.status(404).json({ error: 'Log in again to open this game.' });
-        }
-        next();
-    };
-    router.get('/project', requireCurrentGame, action(async (_req, res) => res.json(await store.open(res.locals.studioAlias))));
-    router.put('/project', requireCurrentGame, action(async (req, res) => res.json(await store.save(res.locals.studioAlias, req.body))));
-    router.get('/project/playable', requireCurrentGame, action(async (req, res) => {
+    router.get('/tutorial', (_req,res) => res.json({alias:'tutorial',readOnly:true,revision:1,story:require('../models/tutorial.json')}));
+    router.use((_req,res,next) => res.locals.user.verified_at ? next() : res.status(403).json({error:'Verify your email to access projects.'}));
+    router.get('/projects',action(async (_req,res) => res.json(await store.library(res.locals.user.id))));
+    router.post('/projects',action(async (req,res) => res.status(201).json(await store.create(req.body,res.locals.user.id))));
+    router.use('/project',(req,res,next) => typeof req.query.game === 'string' ? next() : res.status(400).json({error:'Choose a project.'}));
+    router.get('/project/members',action(async (req,res) => res.json(await store.members(req.query.game,res.locals.user.id,'list'))));
+    for (const operation of ['invite','remove','accept']) {
+        router.post('/project/'+operation,action(async (req,res) => {
+            await store.members(req.query.game,res.locals.user.id,operation,req.body.username);
+            res.sendStatus(204);
+        }));
+    }
+    router.get('/project', action(async (req,res) => res.json(await store.open(req.query.game, undefined, res.locals.user.id))));
+    router.put('/project', action(async (req,res) => res.json(await store.save(req.query.game,req.body,res.locals.user.id))));
+    router.get('/project/playable', action(async (req, res) => {
         const revision = req.query.revision;
         if (typeof revision !== 'string' || !/^[1-9]\d{0,9}$/.test(revision)) {
             return res.status(400).json({ error: 'Choose a saved revision to download.' });
         }
-        const opened = await store.open(res.locals.studioAlias, Number(revision));
+        const opened = await store.open(req.query.game, Number(revision), res.locals.user.id);
         res.attachment(opened.alias.replace(/[^a-zA-Z0-9_-]/g, '_') + '.html')
             .type('text/html').send(playableHtml(opened.story));
     }));

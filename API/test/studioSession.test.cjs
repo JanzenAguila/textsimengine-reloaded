@@ -10,15 +10,19 @@ const studioSession = require('../studioSession');
 
 async function verifyStudioSession(hosted) {
     const app = express();
+    const account = {id:1,username:'author',verified_at:new Date(),session_version:1};
+    const newcomer = {id:2,username:'new-user',verified_at:null,session_version:1};
     const store = {
-        authenticate: async (alias, password) =>
-            alias.toLowerCase() === 'private-project' && password === 'fixture-password' ? 'private-project' : null,
-        create: async ({ alias, password }) => {
-            assert.equal(password, 'new-game-password');
-            return { alias };
+        login: async ({ username,password }) => username?.toLowerCase() === 'author' && password === 'fixture-password' ? account : null,
+        getUser: async id => id === 1 ? account : newcomer,
+        register: async () => newcomer, sendLink: async () => {},
+        library: async () => [{alias:'private-project'}],
+        open: async (alias, revision, id) => {
+            assert.equal(id,1);
+            if (alias !== 'private-project') throw Object.assign(Error(),{status:404});
+            return {alias};
         },
-        open: async alias => ({ alias }),
-        save: async alias => ({ alias })
+        save: async (alias, data, id) => store.open(alias,undefined,id)
     };
     app.use('/studio', studioSession(store, { hosted }), express.json(), require('../routes/studioRouter')(store));
     const id = 'textsim-' + randomUUID();
@@ -49,9 +53,9 @@ async function verifyStudioSession(hosted) {
             headers: { 'Content-Type': 'application/json', Origin: requestOrigin },
             body: JSON.stringify(body)
         });
-        const signIn = (alias, password, origin) => submit('/session', { alias, password }, origin);
+        const signIn = (alias, password, origin) => submit('/session', { username:alias, password }, origin);
 
-        assert.deepEqual(await (await request('/session')).json(), { alias: null });
+        assert.deepEqual(await (await request('/session')).json(), { user: null });
         const denied = await request('/project');
         assert.equal(denied.status, 401);
         assert.equal(denied.headers['www-authenticate'], undefined);
@@ -59,21 +63,21 @@ async function verifyStudioSession(hosted) {
         assert.equal((await request('/project', {
             headers: { Authorization: 'Basic ' + Buffer.from('author:fixture-password').toString('base64') }
         })).status, 401);
-        assert.equal((await signIn('private-project', 'wrong-password')).status, 401);
+        assert.equal((await signIn('author', 'wrong-password')).status, 401);
         assert.equal((await signIn('other-project', 'fixture-password')).status, 401);
-        assert.equal((await signIn('private-project', 'fixture-password', 'https://other.example')).status, 403);
+        assert.equal((await signIn('author', 'fixture-password', 'https://other.example')).status, 403);
 
-        const signedIn = await signIn('PRIVATE-PROJECT', 'fixture-password');
+        const signedIn = await signIn('AUTHOR', 'fixture-password');
         assert.equal(signedIn.status, 200);
-        assert.deepEqual(await signedIn.json(), { alias: 'private-project' });
+        assert.deepEqual(await signedIn.json(), {user:{username:'author',verified:true}});
         const [sessionCookie] = signedIn.headers['set-cookie'];
         for (const attribute of ['HttpOnly', 'SameSite=Strict']) assert.ok(sessionCookie.includes(attribute));
         assert.equal(sessionCookie.includes('; Secure'), hosted);
         assert.equal(sessionCookie.startsWith('__Host-'), hosted);
         const headers = { Cookie: sessionCookie.split(';')[0] };
-        assert.deepEqual(await (await request('/session', { headers })).json(), { alias: 'private-project' });
+        assert.deepEqual(await (await request('/session', { headers })).json(), {user:{username:'author',verified:true}});
         assert.deepEqual(await (await request('/project?game=private-project', { headers })).json(), { alias: 'private-project' });
-        assert.equal((await request('/projects', { headers })).status, 404);
+        assert.equal((await request('/projects', { headers })).status, 200);
         for (const path of ['/projects/other-project', '/project?game=other-project', '/project/playable?game=other-project&revision=1']) {
             assert.equal((await request(path, { headers })).status, 404);
         }
@@ -87,15 +91,17 @@ async function verifyStudioSession(hosted) {
         assert.equal((await request('/session', { method: 'DELETE', headers })).status, 204);
         assert.equal((await request('/project', { headers })).status, 401);
 
-        const registered = await submit('/register', { alias: 'new-game', name: 'New game', password: 'new-game-password' });
+        const registered = await submit('/register', { username: 'new-user', email:'new@example.com', password: 'new-game-password' });
         assert.equal(registered.status, 201);
         const newHeaders = { Cookie: registered.headers['set-cookie'][0].split(';')[0] };
-        assert.deepEqual(await (await request('/project?game=new-game', { headers: newHeaders })).json(), { alias: 'new-game' });
-        assert.equal((await request('/project?game=private-project', { headers: newHeaders })).status, 404);
+        assert.equal((await request('/project?game=private-project',{headers:newHeaders})).status,403);
+        const sample = await request('/tutorial',{headers:newHeaders});
+        assert.equal(sample.status,200);
+        assert.equal(sample.json().story.scenes.length,44);
     } finally {
         await new Promise(resolve => server.close(resolve));
     }
 }
 
-test('hosted Studio sessions are scoped to the authenticated game', () => verifyStudioSession(true));
-test('local Studio scopes game access through an HTTP browser session', () => verifyStudioSession(false));
+test('hosted Studio sessions are scoped to the authenticated account', () => verifyStudioSession(true));
+test('local Studio enforces account and verification boundaries over HTTP', () => verifyStudioSession(false));

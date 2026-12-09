@@ -53,3 +53,7 @@ LEFT JOIN game_pages AS p
   ON p.game_id = v.game_id AND p.page_num = v.page_num_id
 WHERE p.pk IS NULL;
 ```
+
+## Account rollout
+
+Studio creates InnoDB tables for users, accepted and pending project memberships, expiring token digests, and migration versions. Version 1 inserts the seed account and assigns every existing game in a single transaction. Studio startup imports any pending legacy revisions before accepting traffic. Project creation commits the owner and first revision together. Membership changes lock the game row before checking the remaining owners. Password recovery increments the account session version, invalidating earlier sessions.

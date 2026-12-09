@@ -4,7 +4,11 @@ This is the pre-studio implementation reference. Historical findings describe th
 
 Reviewed December 1, 2026 against the current working copy, including the local Vite and login changes. The app originated as a UPLB CMSC 190 Special Problems project. It lets authors build and share browser-playable, text-based branching games. The **About the app** page contains the original authoring guide. [Product help](../UI/src/pages/About/About.jsx)
 
-## Entry points
+## Current Studio account paths
+
+Local Studio and hosted Studio use the same account, project picker, and database rollout. The session identifies a user. Each private project read, save, and playable download checks accepted membership. The tutorial endpoint serves a bundled snapshot of legacy game 7. Copying it creates an independently owned project revision. See the [account store](../API/models/accounts.js), [project store](../API/models/studioStore.js), [Studio routes](../API/routes/studioRouter.js), and [project picker](../UI/src/pages/Studio/GameLogin.jsx).
+
+## Legacy entry points
 
 | Entry point | Behavior | Source |
 | --- | --- | --- |

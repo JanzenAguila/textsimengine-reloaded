@@ -1,12 +1,11 @@
 
-const bcrypt = require('bcrypt');
+const accounts = require('./accounts');
 const pool = require('./dbconf');
 const { query, transaction } = require('./transaction');
 const { createStory, validateStory } = require('./story');
 const { migrateLegacy } = require('./legacyStory');
 
 const problem = (status, message) => Object.assign(new Error(message), { status });
-const missingPasswordHash = '$2b$10$L/KhU3HXX4lTSBlQfKuA0uHBVROGITsAgbiL1bK2w0dj/Ex1q9NC6';
 async function setup({ initializeGames = false } = {}) {
     if (initializeGames) {
         await query(pool, 'CREATE TABLE IF NOT EXISTS games (' +
@@ -17,6 +16,10 @@ async function setup({ initializeGames = false } = {}) {
     await query(pool, 'CREATE TABLE IF NOT EXISTS story_revisions (' +
         'game_id INT NOT NULL, revision INT UNSIGNED NOT NULL, name TEXT NOT NULL, document LONGTEXT NOT NULL, ' +
         'PRIMARY KEY (game_id, revision), FOREIGN KEY (game_id) REFERENCES games(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    await accounts.setupAccounts();
+    if (!initializeGames) return;
+    const pending = await query(pool, 'SELECT alias FROM games g WHERE NOT EXISTS (SELECT 1 FROM story_revisions r WHERE r.game_id=g.id)');
+    for (const game of pending) await importGame(game);
 }
 
 async function lockGame(connection, alias) {
@@ -36,35 +39,24 @@ function addRevision(connection, game, revision, story) {
         [game.id, revision, story.name, JSON.stringify(story)]);
 }
 
-async function open(alias, revision) {
+async function open(alias, revision, userId) {
     const criteria = revision === undefined ? '' : ' AND r.revision = ?';
     const [row] = await query(pool, 'SELECT g.alias, r.revision, r.document FROM games g JOIN story_revisions r ' +
-        'ON r.game_id = g.id WHERE g.alias = ?' + criteria + ' ORDER BY r.revision DESC LIMIT 1', [alias, revision]);
+        'ON r.game_id = g.id JOIN project_members m ON m.game_id=g.id AND m.accepted=TRUE WHERE m.user_id=? AND g.alias = ?' + criteria + ' ORDER BY r.revision DESC LIMIT 1', [userId, alias, revision]);
     if (!row) throw problem(404, 'Project not found or still awaiting migration.');
     return { alias: row.alias, revision: row.revision, story: JSON.parse(row.document) };
 }
 
-async function authenticate(alias, password) {
-    const [game] = await query(pool, 'SELECT id, alias, name, password_crypt FROM games WHERE alias = ?', [alias]);
-    const hash = game?.password_crypt && String(game.password_crypt);
-    const matches = await bcrypt.compare(password, hash || missingPasswordHash);
-    if (!hash || !matches) return null;
-
-    const [revision] = await query(pool, 'SELECT 1 FROM story_revisions WHERE game_id = ? LIMIT 1', [game.id]);
-    if (!revision) await importGame(game);
-    return game.alias;
-}
-
-async function create({ alias, name, story, password }) {
+async function create({ alias, name, story }, userId) {
     if (typeof alias !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(alias)) {
         throw problem(400, 'Use 1–80 letters, numbers, underscores or hyphens for the project alias.');
     }
     const document = story === undefined ? createStory(name) : validateStory(story);
-    const passwordHash = password === undefined ? null : await bcrypt.hash(password, 10);
     try {
         return await transaction(pool, async connection => {
             const { insertId } = await query(connection, 'INSERT INTO games (alias, name, password_crypt) VALUES (?, ?, ?)',
-                [alias, alias, passwordHash]);
+                [alias, alias, null]);
+            await query(connection, "INSERT INTO project_members VALUES (?,?,TRUE)", [insertId,userId]);
             await addRevision(connection, { id: insertId }, 1, document);
             return { alias, revision: 1, story: document };
         });
@@ -74,11 +66,12 @@ async function create({ alias, name, story, password }) {
     }
 }
 
-async function save(alias, { revision, story }) {
+async function save(alias, { revision, story }, userId) {
     validateStory(story);
     if (!Number.isSafeInteger(revision) || revision < 1) throw problem(400, 'A project revision is required.');
     return transaction(pool, async connection => {
         const game = await lockGame(connection, alias);
+        await requireOwner(connection, game.id, userId);
         const current = await head(connection, game.id);
         if (!current) throw problem(404, 'Project is still awaiting migration.');
         if (current.revision !== revision) throw problem(409, 'This project changed in another tab. Back up your edits before reopening it.');
@@ -115,4 +108,33 @@ async function migrate() {
     return { projects, orphanVariables, orphanConditions, orphanPages };
 }
 
-module.exports = { setup, authenticate, open, create, save, migrate };
+async function requireOwner(db, gameId, userId) {
+    const rows = await query(db, 'SELECT 1 FROM project_members WHERE game_id=? AND user_id=? AND accepted=TRUE',[gameId,userId]);
+    if (!rows.length) throw problem(404,'Project not found.');
+}
+async function library(userId) {
+    return query(pool, 'SELECT g.alias, r.name, m.accepted FROM project_members m JOIN games g ON g.id=m.game_id JOIN story_revisions r ON r.game_id=g.id WHERE m.user_id=? AND r.revision=(SELECT MAX(revision) FROM story_revisions WHERE game_id=g.id) ORDER BY r.name',[userId]);
+}
+async function members(alias, actor, operation, username) {
+    return transaction(pool, async db => {
+        const game = await lockGame(db,alias);
+        if (operation === 'accept') {
+            const result = await query(db,'UPDATE project_members SET accepted=TRUE WHERE game_id=? AND user_id=? AND accepted=FALSE',[game.id,actor]);
+            if (!result.affectedRows) throw problem(404,'Invitation not found.');
+            return;
+        }
+        await requireOwner(db,game.id,actor);
+        if (operation === 'list') return query(db,'SELECT u.username,m.accepted FROM project_members m JOIN studio_users u ON u.id=m.user_id WHERE game_id=? ORDER BY username',[game.id]);
+        if (typeof username !== 'string') throw problem(400,'Enter a username.');
+        const [target] = await query(db,'SELECT id FROM studio_users WHERE username=?',[username]);
+        if (!target) throw problem(404,'User not found.');
+        if (operation === 'invite') {
+            await query(db,'INSERT IGNORE INTO project_members VALUES (?,?,FALSE)',[game.id,target.id]);
+        } else {
+            const owners = await query(db,'SELECT user_id FROM project_members WHERE game_id=? AND accepted=TRUE',[game.id]);
+            if (owners.length === 1 && owners[0].user_id === target.id) throw problem(409,'A project needs at least one owner.');
+            await query(db,'DELETE FROM project_members WHERE game_id=? AND user_id=?',[game.id,target.id]);
+        }
+    });
+}
+module.exports = { ...accounts, setup, open, create, save, migrate, library, members };

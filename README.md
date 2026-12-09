@@ -9,13 +9,15 @@ Use Node.js 22.12 or later and a local MySQL or MariaDB database.
 1. Create an empty database for new games. To work with legacy games, restore a copy of your database backup. The bundled `textsimengine.sql` is a legacy sample that drops and recreates its tables when imported.
 2. Copy `API/.env.example` to `API/.env`. Set the database host, database name, user, and password. Set overrides in `API/.env.local` if needed.
 3. Run `npm --prefix API ci` and `npm --prefix UI ci` from the repository root.
-4. Run `npm --prefix API start` and `npm --prefix UI run dev` in separate terminals. Open `http://localhost:3000` and log in with the game's alias and password.
+4. Run `npm --prefix API start` and `npm --prefix UI run dev` in separate terminals. Open `http://localhost:3000` and sign up or log in with your personal account.
 
 The API listens on loopback port 3001 by default. If you change its port, set `STUDIO_API_URL` in `UI/.env` to the corresponding loopback URL. Keep database credentials in the API environment.
 
-Create games and restore editable backups from the login page. Each game has its own credentials. The page lists up to eight recently opened aliases in the current browser. Select an alias to fill it in, then enter that game's password.
+Signup requires a unique username, email address, and password. To send from Gmail, set `STUDIO_MAIL_FROM` to the Gmail address and `GMAIL_APP_PASSWORD` to a Google app password in the private API environment. For Resend, configure `RESEND_API_KEY`, `STUDIO_MAIL_FROM` (an authorized Resend sender), and `STUDIO_PUBLIC_URL` (the browser-facing origin) on the API for verification and recovery mail. The local URL defaults to http://localhost:3000. Set the HTTPS origin explicitly on Railway. Verification and password-reset links expire after 30 minutes. Password resets invalidate existing sessions.
 
-Legacy games use their stored passwords. Studio imports an unmigrated legacy game after a successful login when the source tables are present. For a Studio game created or restored before per-game login, a database administrator can set its initial password. From a trusted shell with access to the Studio database, supply the new password through the `STUDIO_GAME_PASSWORD` environment variable and run `npm --prefix API run setup:game-password -- <game-alias>`. The command updates only an existing game whose password is empty.
+Everyone can inspect and play the read-only tutorial. Verify your email to create projects, copy the tutorial, restore a backup, or accept a co-owner invitation. Manage owners in the project picker. Each owner can remove another owner, and each project retains at least one owner.
+
+Set `STUDIO_INITIAL_PASSWORD` in the private API environment before first startup. Both Studio modes run account migration version 1 on startup. It seeds the agreed owner account and assigns all existing games to it in one transaction. Subsequent startups preserve password changes and membership edits. Use **Resend verification** on the seeded account to verify the bound mailbox. The original editable tutorial and the bundled read-only sample are separate.
 
 Use the **Theme** menu to choose **System**, **Light**, or **Dark**. The app remembers your choice in this browser. In-app playtests follow the app theme, and new-tab playtests use the choice selected when you open them. Downloaded Studio HTML follows the reader's system setting. Previously published legacy stories use their original styles.
 
@@ -34,7 +36,7 @@ Use the **Theme** menu to choose **System**, **Light**, or **Dark**. The app rem
 
 3. The Dockerfile sets `APP_MODE=hosted-studio`. Remove any conflicting `APP_MODE` override. If you set a target port for the public domain, set `PORT` to the same value.
 4. Set the health check path to `/health` and deploy. Studio creates its tables on first startup. To move an editable project from another Studio, download it with **Back up project** and restore it with **Import backup**.
-5. Under **Public Networking**, generate a domain for the app service. Open its HTTPS URL and log in with a game's alias and password to open it in Studio. Run a single app replica. Sessions last up to 12 hours and end when the app restarts or the author signs out.
+5. Under **Public Networking**, generate a domain for the app service. Open its HTTPS URL and log in with your Studio account. Run a single app replica. Sessions last up to 12 hours and end when the app restarts or the author signs out.
 
 ## Play and back up a story
 
@@ -43,7 +45,7 @@ Use the **Theme** menu to choose **System**, **Light**, or **Dark**. The app rem
 - Use **Play this scene** to start mid-story with empty state and apply that scene's effects. Open the arrow on the right of either playtest to inspect variables, the path, and hidden links.
 - The in-editor player, new-tab player, and downloaded HTML share a reading layout. The footer uses numbered scene titles such as **Two** or **Page 2**. Other scenes receive the next unused number in scene list order.
 - Save the project, then choose **Download HTML**. Open the file in a browser or upload it to a static host. Linked audio uses its original URL and needs connectivity.
-- Choose **Back up project** to download the editable draft, including unsaved changes. Use **Import backup** on the login page to restore it under a new alias.
+- Choose **Back up project** to download the editable draft, including unsaved changes. Use **Import backup** in the project picker to restore it under a new alias.
 
 ## Preserve migrated and published stories
 
@@ -56,3 +58,5 @@ If you need the old editor on a backup database, set `APP_MODE=legacy` and `SESS
 ## Verify changes
 
 Run `npm --prefix API test` and `npm --prefix UI run build` from the repository root.
+
+For send-only Gmail OAuth, enable the Gmail API, create a Desktop OAuth client, and download its JSON outside the repository. From API run `node --env-file=.env setup-gmail.cjs "/path/to/client.json"`. Open the consent URL as the configured sender. Setup stores the refresh token and client credentials in the ignored .env.local file. Restart Studio to load them.
